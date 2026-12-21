@@ -1,0 +1,25 @@
+# uv workspace root. The Python code lives in bench/; this root only ties the workspace together.
+[project]
+name = "fermata-verify"
+version = "0.0.0"
+description = "Independent, paid-for scorecard of data services that AI agents buy on Arc"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["fermata-bench"]
+
+[dependency-groups]
+dev = ["pytest>=9.2"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["bench"]
+
+[tool.uv.sources]
+fermata-bench = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["bench/tests"]
+addopts = ["--strict-markers"]

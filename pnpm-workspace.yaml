@@ -1,0 +1,6 @@
+# TypeScript packages. api, site and examples/outside-agent get a package.json in M8 and M9.
+packages:
+  - buyer
+  - api
+  - site
+  - examples/*

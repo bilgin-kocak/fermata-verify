@@ -1,0 +1,40 @@
+# Secrets. Never commit these. .env.example is the committed template.
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+keys/
+secrets/
+
+# Private evidence: response bodies, answer keys before publication, TLSNotary presentations,
+# the sampling seed. Published runs go to data/published/ instead.
+data/private/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Rust (attest/)
+target/
+
+# Foundry (contracts/)
+contracts/out/
+contracts/cache/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp

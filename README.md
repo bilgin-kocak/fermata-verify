@@ -1,0 +1,94 @@
+# Fermata Verify
+
+An independent, paid-for scorecard of data services that AI agents buy on Circle's Agent
+Marketplace and pay for on Arc. For each task (a company's revenue as first reported in its 10-K, a
+CPI 12-month change, the 10-year Treasury yield on a given day, ...) it answers one question:
+**which service gives a correct answer, and what does each correct answer cost?**
+
+How it will work:
+
+1. We write hidden questions whose answers come from the official source (SEC EDGAR, FRED, BLS).
+2. We buy an answer to each question from every shortlisted service, with real USDC on Arc.
+3. A deterministic checker scores every reply. No model grades anything.
+4. We publish cost per correct answer for each service. Each result comes with the Arc payment
+   record for every call, TLSNotary proofs for a random sample of calls committed in advance, and an
+   anchor of the run on Arc.
+
+> **Status: M0, scaffold only.** No services have been scored, no payments made, and no results
+> published. The table below is kept up to date as milestones land.
+
+## What's real vs planned
+
+| Piece | Status | Where |
+|-------|--------|-------|
+| Repo layout, uv and pnpm workspaces, CI | Real (M0) | this repo, `.github/workflows/ci.yml` |
+| Section 3 facts checked against the Arc and Circle docs | Real (M0) | [`docs/PORTING_NOTES.md`](docs/PORTING_NOTES.md) |
+| Arc network constants, USD↔USDC conversion, spending-cap config with a mainnet guard | Real (M0), tested | `buyer/src/` |
+| Discovery of candidate services on Arc | Planned (M1) | `buyer/src/discover.ts` |
+| Questions, hidden keys, frozen protocol | Planned (M2) | `bench/`, `docs/PROTOCOL.md` |
+| Buyer with caps, ledger and settlement poller, tested on Arc testnet against mock sellers | Planned (M3) | `buyer/` |
+| TLSNotary proofs for a committed sample of paid calls | Planned (M4) | `attest/` |
+| Real adapters and the first mainnet run | Planned (M5), needs approval of the budget | `buyer/` |
+| Scoring and analysis | Planned (M6) | `bench/` |
+| ScoreAnchor contract on Arc | Planned (M7), mainnet deploy needs approval | `contracts/` |
+| Published results: site, JSON, HTTP API, MCP server | Planned (M8) | `site/`, `api/`, `data/published/` |
+| Outside-agent example | Planned (M9) | `examples/outside-agent/` |
+
+**We run the notary.** TLSNotary proofs will be produced with a notary we operate. Independent
+notaries are planned, not in place.
+
+## Layout
+
+```
+bench/                   Python 3.12 + uv: questions, keys, checker, analysis
+buyer/                   TypeScript (Node 22): discovery, adapters, payments, ledger, runner
+attest/                  Rust: trimmed fermata-attest (notary, prove, verify --offline)
+contracts/               Solidity + Arc Foundry: ScoreAnchor
+api/                     TypeScript: HTTP API and MCP server over published results
+site/                    static scores site built from published JSON
+examples/outside-agent/  what an outside user runs
+config/                  services.yaml (the shortlist), protocol parameters
+data/                    runs, ledger; data/private/ (bodies, keys, presentations) is gitignored
+docs/                    protocol, methodology, limitations, disputes, demo, application facts,
+                         porting notes, progress
+```
+
+## Development
+
+Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22 with pnpm 10.
+
+```bash
+uv sync
+```
+
+```bash
+uv run pytest
+```
+
+```bash
+pnpm install
+```
+
+```bash
+pnpm typecheck && pnpm test
+```
+
+Copy `.env.example` to `.env` for local settings. `.env` and `data/private/` are gitignored and
+must never be committed. The buyer defaults to Arc testnet and refuses mainnet unless
+`FERMATA_ALLOW_MAINNET=yes`.
+
+## Limitations
+
+See [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md). In short: structured numeric and date facts only;
+each run is one day's snapshot; the intervals are wide at this sample size; we run the notary.
+
+## Prior work
+
+- The method was used once before, in the Annealab study "Cost per verified answer on AIsa":
+  [harness-lab, `studies/2026-11-28-aisa-cost-per-verified-answer`](https://github.com/bilgin-kocak/harness-lab/tree/main/studies/2026-11-28-aisa-cost-per-verified-answer).
+- Fermata on Stellar, whose attestor this project trims and reuses:
+  [fermata-stellar](https://github.com/bilgin-kocak/fermata-stellar).
+
+## License
+
+[Apache-2.0](LICENSE). Code copied from harness-lab (MIT) keeps its original copyright notice.
