@@ -1,0 +1,123 @@
+# Porting notes
+
+Where the facts in section 3 of `BUILD_PROMPT.md` differ from the current docs, from the published
+SDK, or from the reference repos. When they differ, the code follows the docs, and the difference
+is recorded here.
+
+**Checked on 2026-12-21** against:
+
+- https://docs.arc.io/llms.txt and the pages it links: connect-to-arc, rpc-endpoints,
+  contract-addresses, install-arc-foundry, evm-differences, gas-and-fees.
+- https://developers.circle.com/llms.txt and the pages it links: the Discovery API page and its
+  OpenAPI spec, the Gateway Nanopayments SDK reference, the buyer and seller quickstarts, x402 buyer
+  integration, seller reconciliation, the Gateway supported blockchains, the Circle CLI and its
+  command reference, Agent Wallet supported blockchains, and "What is x402?".
+- The published npm packages `@circle-fin/x402-batching@4.0.0` and `@x402/core@2.34.0`. The tarballs
+  were unpacked and read, not run.
+- One free, unauthenticated Discovery API request:
+  `GET /v2/x402/discovery/resources?network=eip155:5042&limit=2`.
+- The reference repos, cloned read-only next to this repo: harness-lab at `cf1c7da5`, fermata-stellar
+  at `c5d99a52`.
+
+## 1. Differences that change what we do
+
+| # | Topic | BUILD_PROMPT.md §3 says | Docs / SDK say | What we do |
+|---|-------|-------------------------|----------------|------------|
+| 1 | SDK default RPC for `arcTestnet` | (not stated) | The `CHAIN_CONFIGS.arcTestnet.rpcUrl` in SDK 4.0.0 is `https://rpc.testnet.arc.network`. The Arc docs list `https://rpc.testnet.arc.io`. Mainnet matches: `https://rpc.mainnet.arc.io`. | Always pass `rpcUrl` from the Arc docs. Don't rely on the SDK default. |
+| 2 | Arc mainnet chain name in the SDK | "Find it in `CHAIN_CONFIGS`" | `arc` (`CHAIN_CONFIGS.arc`, chain id 5042, Gateway domain 26). Testnet is `arcTestnet`, also domain 26. | Use `arc` / `arcTestnet`. |
+| 3 | Circle CLI mainnet chain name | "Find it in the supported-blockchains list" | `ARC`. Testnet is `ARC-TESTNET`. | Use `ARC` / `ARC-TESTNET`. |
+| 4 | `circle wallet create --output json` | Creates the wallet | Without `--testnet` it creates a **mainnet** wallet. It also takes `--idempotency-key`. Each user can have at most 5 agent wallets, and they can't be deleted. | For testnet, run `circle wallet create --type agent --testnet --idempotency-key <k> --output json`. |
+| 5 | `circle wallet fund ...` | (args not given) | On testnet, leave out `--method` and `--amount`: the command draws from the Circle faucet. On mainnet, `--amount` and `--method crypto\|fiat` are required. | Document both in the outside-agent README (M9). |
+| 6 | `circle gateway deposit` | `--amount 10 ... --method direct` | Matches. The minimum deposit is 0.5 USDC. `--method` (`direct` or `eco`) is required for agent wallets. | Use `--method direct` on Arc. |
+| 7 | `circle services pay` | `--max-amount`, `-X`, `--output json` | Matches. It also has `--estimate` (shows the payment requirements without paying), `-d/--data`, `-H/--header`, `-q`, and `--timeout` (default 30 s). Failed payments write debug logs to `~/.circle-cli/payments/`. | The outside agent runs `--estimate` before it pays. |
+| 8 | `GatewayClient.pay(url, init)` | `init` is fetch options | In 4.0.0 the options are typed `{ method?: 'GET'\|'POST'\|'PUT'\|'DELETE', body?: unknown, headers? }`, not `RequestInit`. A non-string body is JSON-stringified, and `Content-Type: application/json` is always sent unless overridden. No `PATCH`. | Adapters return `{url, method, headers, body}` in that shape. |
+| 9 | Paid-call failure inside `pay()` | (not stated) | `pay()` sends the request unpaid first. A non-402 2xx comes back as `amount: 0n, transaction: ""`, so the call was free. A non-402 non-2xx throws `Request failed with status N` before any signature: safe to retry. After signing, a non-2xx paid response throws `Payment failed: ...`. | Record "Request failed" as pre-payment (retryable) and "Payment failed" as a failed paid call (never retried). Treat a free 2xx as `paid_usd: 0`. |
+| 10 | Automatic re-payment inside `pay()` | "Never resend after payment" | `pay()` loops. It signs a **new** authorization (new nonce) and resends only when an `onPaymentResponse` hook returns `{ recovered: true }` on the first attempt. | Never register a recovering `onPaymentResponse` hook. A test in M3 asserts this. |
+| 11 | Price cap | "`pay()` has no cap; enforce ours first" | Confirmed: no cap. `pay()` does its own 402 request, so checking the price with `supports()` first is not atomic: the price can change in between. The `BatchEvmScheme` in 4.0.0 has an `onBeforePaymentCreation` hook that can return `{ abort: true }`. | The hook runs inside `BatchEvmScheme.createPaymentPayload`, before the nonce is drawn and before signing, and `pay()` calls that method. But `GatewayClient` keeps its scheme in a TypeScript-`private` field. Plan for M3: our own small pay flow (`fetch` → read `PAYMENT-REQUIRED` → cap check → `BatchEvmScheme.createPaymentPayload` → one paid `fetch`). That flow is atomic, never re-sends, and is also the flow M4 needs. |
+| 12 | Meaning of `transaction` from `pay()` | Undocumented; find out | The SDK code takes it from `settleResponse.transaction` in the base64-JSON `PAYMENT-RESPONSE` header, or `""` when the header is missing. The `.d.ts` comment says "Transaction hash from settlement". Circle's seller reconciliation example stores it as `txHash`, but then looks the payment up by its EIP-3009 nonce with `searchTransfers({ nonce })`. Batched settlement can't have an onchain hash when the response is sent, so this is probably a Gateway transfer id. | **Unresolved.** In M3, log it raw, resolve it with `getTransferById` and `searchTransfers({ nonce })`, and update this row. Capture the nonce in `onAfterPaymentCreation`. |
+| 13 | `searchTransfers(...)` | `{from, to, nonce, network, status, ...}` | It also takes `token`, `startDate`, `endDate`, `pageSize`, `pageAfter` and `pageBefore`. A `status` filter requires `from`, `to` or `nonce`. `network` defaults to the client's chain. Pagination uses cursors. | The poller pages with `pageAfter`. |
+| 14 | Discovery `network` filter | Page through `network=eip155:5042` | A listing matches if *any* of its `accepts[]` is on Arc. The sample listings also accept Base and Solana. In the sample, the Arc entry has `extra.name: "USDC"`: that is vanilla `exact` (an onchain EIP-3009 transfer), not Gateway (`extra.name: "GatewayWalletBatched"`). | Keep only the `eip155:5042` entry of each listing, and classify its rail by `extra.name`. See open question A. |
+| 15 | Discovery item shape | `{x402Version, items, pagination}` | Matches. `supportsVanillax402`, `supportsCircleGateway` and `siwx` sit under `item.metadata`, not at the top level. `amount` is in atomic units (6 decimals); x402 v1 used `maxAmountRequired`. `type` is `http` or `mcp`. Responses support gzip. On 2026-12-21, `network=eip155:5042` reported `total: 3167`. | Read the flags from `metadata`. Send `siwx=false` (the docs recommend it for automation). Handle both `amount` and `maxAmountRequired`. |
+| 16 | x402 payment headers (for M4 redaction) | "`X-PAYMENT` in v1, `PAYMENT-SIGNATURE` in v2 (check the spec)" | Confirmed in Circle's x402 page and in `@x402/core@2.34.0`. v2: `PAYMENT-REQUIRED` (server→client), `PAYMENT-SIGNATURE` (client→server), `PAYMENT-RESPONSE`. v1: `X-PAYMENT` and `X-PAYMENT-RESPONSE`. The SDK sends `Payment-Signature` (header names are case-insensitive). | Add `payment-signature` and `x-payment` to the attestor's redacted headers. |
+| 17 | Gateway authorization lifetime | (not stated) | Gateway rejects an authorization whose validity window is under 3 days (`authorization_validity_too_short`). `GatewayEvmScheme` sets `maxTimeoutSeconds` to 604900. | When M4 builds the payment header by hand, use the SDK's `BatchEvmScheme.createPaymentPayload` so the window is right. |
+| 18 | USDC decimals | (not stated) | Native USDC (the gas token) has **18** decimals. The ERC-20 interface at `0x3600…0000` has **6**. | All amounts use the ERC-20 interface and 6 decimals. Never mix in native balances. |
+| 19 | Arc Foundry | `arc-forge`, `arc-cast`, `arc-anvil` | Matches. There is no installer: download the release tarball from `github.com/circlefin/arc-foundry/releases` and rename `forge`, `cast` and `anvil` to the `arc-` names. | CI for `contracts/` (M7) installs it that way. |
+| 20 | Arc gas and RPC | (not stated) | `maxFeePerGas` must be at least 20 gwei. `eth_getLogs` is limited to 10,000 blocks (error `-32012`). The load-balanced primary RPC can return `-32014` near the head: retry after a short backoff. | Matters for anchoring (M7) and for any log reads. |
+
+## 2. Facts confirmed with no difference
+
+- Arc mainnet chain id `5042` (`eip155:5042`), testnet `5042002` (`eip155:5042002`). Gas is paid in
+  USDC.
+- Explorers: `https://explorer.arc.io` and `https://explorer.testnet.arc.io`.
+- USDC `0x3600000000000000000000000000000000000000` on mainnet and testnet. This is also the value in
+  the SDK's `CHAIN_CONFIGS`.
+- GatewayWallet: mainnet `0x77777777Dcc4d5A8B6E418Fd04D8997ef11000eE`, testnet
+  `0x0077777d7EBA4688BDeF3E311b846F25870A19B9`. These are also the values in the SDK. Gateway domain
+  26.
+- ERC-8004 on mainnet: Identity `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`, Reputation
+  `0x8004BAa17C55a88189AE136b182e5fdA19dE9b63`, Validation
+  `0x8004Cc8439f36fd5F9F049D9fF86523Df6dAAB58`. Testnet (stretch only): Identity
+  `0x8004A818BFB912233c491871b3d84c89A494BD9e`, Reputation
+  `0x8004B663056A597Dffe9eCcC1965A193B7388713`, Validation
+  `0x8004Cb1BF31DAf7788923b405b754f57acEB4272`.
+- Discovery endpoint `GET https://api.circle.com/v2/x402/discovery/resources`, no key. Every listed
+  parameter exists: `limit` has a maximum of 200 and a default of 50, and pages are fetched by
+  `offset`. The categories include `FINANCIAL_ANALYSIS`.
+- `GatewayClient` constructor `{ chain, privateKey, rpcUrl? }`. `deposit(amount)`, `getBalances()`,
+  `supports(url)` returning `{ supported, requirements?, error? }`, and `getTransferById(id)` with
+  status `received | batched | confirmed | completed | failed` and a nullable `txHash`.
+- `BatchEvmScheme(signer)`, `CompositeEvmScheme(batch, fallback)`, which routes on
+  `extra.name === "GatewayWalletBatched"`, and `registerBatchScheme(client, { signer, fallbackScheme })`.
+- Seller install `@circle-fin/x402-batching @x402/core @x402/evm viem express`,
+  `createGatewayMiddleware({ sellerAddress, networks, facilitatorUrl, description })`, testnet
+  facilitator `https://gateway-api-testnet.circle.com`, networks `["eip155:5042002"]`.
+  `circlefin/arc-nanopayments` exists.
+- Circle CLI: `npm install -g @circle-fin/cli`, `circle wallet login <email> --testnet`, and
+  `circle wallet list --type agent --chain ARC-TESTNET`. Login can also run in two steps for
+  scripts: `--init`, then `--request <id> --otp <code>`.
+- The skills install commands match the docs' agent instructions.
+
+## 3. Reference code (read-only clones)
+
+- **Licenses.** harness-lab is **MIT** and fermata-stellar is Apache-2.0. This repo is Apache-2.0.
+  Code copied from harness-lab keeps its MIT copyright notice in the file header, next to the
+  source repo and commit.
+- **harness-lab study** (`studies/2026-11-28-aisa-cost-per-verified-answer`, commit `cf1c7da5`):
+  - Its splits are named `search` and `holdout` (25 and 23 of 48 questions). Here they are `A` and
+    `B`.
+  - The mortgage family is called `mortgage_rate` there and `mortgage_30y` here. The M2 exclusion of
+    (series, period) pairs maps one to the other. The other family names match: `tenk_revenue`,
+    `tenk_net_income`, `cpi_12m`, `treasury_10y`, `fed_funds`.
+  - CPI: the study asks the BLS API (`CUUR0000SA0`) first and fails if FRED `CPIAUCNS` disagrees.
+    If BLS refuses, it uses the FRED mirror alone. So the cross-check happens only when BLS answers.
+    M2 keeps that rule and records which source was used.
+  - `verify.py` matches §3: the last `ANSWER:` line counts, the verdicts are `correct`, `wrong`,
+    `abstained` and `no_answer`, and tolerances are `abs` or `rel`. One extra rule is in the code and
+    documented there: for USD-millions questions, a bare number of 10 million or more is read as
+    dollars.
+  - `freeze.json` records sha256 hashes, the selection rule, the repetitions, the cap, the seed and
+    amendments.
+- **fermata-stellar** (commit `c5d99a52`):
+  - `apps/attestor` is its own Cargo workspace: edition 2024, toolchain 1.95.0, `tlsn` pinned at
+    rev `47aee45b53e06648c1b2ad3689b367b8c923fdec` (TLSNotary v0.1.0-alpha.15, git only).
+  - The subcommands `notary`, `prove`, `verify`, `serve` and `hashes` are confirmed.
+    `REDACTED_HEADERS` in `src/prove.rs` is `authorization`, `cookie`, `proxy-authorization`.
+  - Stellar-specific pieces to drop in M4: `stellar-xdr`, `src/chain.rs`, the escrow and session
+    binding, and the Ed25519 verdict in the `fermata-verdict` crate.
+  - The sampling rule is in `crates/fermata-verdict/src/session.rs::sampled`, not in
+    `apps/attestor`. With k ≤ 1 every call is sampled. Otherwise call n is sampled when
+    `u32_be(sha256(seed ‖ u32_be(n))[0..4]) % k == 0`, where the seed is 32 bytes. M4 copies this
+    exactly, with its test vectors.
+
+## 4. Open questions
+
+- **A. Gateway or vanilla x402 on Arc.** Some Arc listings accept only vanilla `exact` on
+  `eip155:5042`, and those payments are onchain EIP-3009 transfers from the buyer's wallet, not
+  Gateway. For those services the buyer needs `ExactEvmScheme` (through `CompositeEvmScheme`). Their
+  spend then reconciles against the wallet's USDC balance and the Arc transfer logs, not the
+  Gateway balance. M1 counts how many shortlisted services fall on each rail.
+- **B. What `transaction` from `pay()` is.** See row 12; resolve in M3.
+- **C. Our pay flow or `GatewayClient.pay()`.** Row 11 explains why M3 plans its own flow around
+  `BatchEvmScheme`, keeping `GatewayClient` for `deposit`, `getBalances`, `supports` and the transfer
+  lookups. The alternative is `pay()` with a hook registered on its private scheme. Decide at the
+  start of M3.
