@@ -208,7 +208,37 @@ uv run fermata-bench score --run data/runs/mainnet-b-1
 uv run fermata-bench analyze --run data/runs/mainnet-a-1 --confirm data/runs/mainnet-b-1
 ```
 
-## 10. Don't publish yet
+## 10. Anchor on mainnet: stop for approval
+
+Deploying ScoreAnchor on mainnet needs explicit approval in chat, and so does each anchor. Do this
+only after the run's reconciliation is written. The gas is paid in USDC from the buyer wallet, so
+it would otherwise show up as a ledger difference. It costs about 0.005 USDC in all
+([PORTING_NOTES](PORTING_NOTES.md) row 70).
+
+Once approved, deploy (once per chain):
+
+```bash
+FERMATA_CHAIN=arc FERMATA_ALLOW_MAINNET=yes pnpm -C buyer anchor deploy
+```
+
+Then write the run file, anchor it, and check the anchor:
+
+```bash
+uv run fermata-bench run-file --run data/runs/mainnet-a-1 --keys data/private/keys.jsonl
+```
+
+```bash
+FERMATA_CHAIN=arc FERMATA_ALLOW_MAINNET=yes pnpm -C buyer anchor anchor --file ../data/runs/mainnet-a-1/run.json --uri <approved uri>
+```
+
+```bash
+FERMATA_CHAIN=arc pnpm -C buyer anchor verify --file ../data/runs/mainnet-a-1/run.json
+```
+
+Commit `contracts/deployments/arc.json`. The run file and its `anchor.json` stay uncommitted until
+publishing is approved.
+
+## 11. Don't publish yet
 
 `data/runs/pilot-1-*`, `data/runs/mainnet-a-1/` and `data/runs/mainnet-b-1/` stay uncommitted
 until publishing is approved (M8). Raw responses and full presentations stay in `data/private/` and are never published:

@@ -373,3 +373,42 @@ steps 8 and 9).
 - **Not done yet:**
   - no real service scored, so no pick exists;
   - the split-B spend needs its own approval once split A is analysed.
+
+## M7: Anchor on Arc (2026-12-22), on testnet, at the mainnet deploy checkpoint
+
+- **ScoreAnchor** (`contracts/src/ScoreAnchor.sol`): `anchor(root, uri)` emits
+  `Anchored(publisher, root, uri, timestamp)` and refuses a zero root. No owner, no upgrade path,
+  no storage, not payable.
+  - Built with Arc Foundry (`arc-forge`, built here from source at `v0.8.0-4`), solc 0.8.39, EVM
+    `osaka`.
+  - 6 Solidity tests, one a fuzz test (512 runs). They check the event's topic and the function's
+    selector against the ones the tool uses.
+  - CI installs the Arc Foundry release (its SHA-256 checked), builds and tests, and fails if the
+    committed artifact differs from the build.
+- **Run file** (`bench/src/fermata_bench/runfile.py`, `fermata-bench run-file` and `root`): one
+  JSON document per run, every field through an allow-list.
+  - In: manifest, freeze, questions, keys (when given), calls, settlements, reconciliation and the
+    public analysis.
+  - Out: reply text, ANSWER lines, file paths, raw Gateway records, the notary's host and the
+    seed. An extract error, which can quote a reply, is cut to `extract failed`.
+  - Written in RFC 8785 canonical form, so `sha256sum` of the file is the root
+    ([ANCHOR.md](ANCHOR.md)). Python uses Trail of Bits' `rfc8785`; TypeScript checks the same
+    bytes with the RFC's appendix algorithm.
+- **Anchor tool** (`buyer/src/anchor.ts`, `pnpm -C buyer anchor`): `deploy`, `anchor`, `verify`,
+  `root`.
+  - `deploy` checks that the code at the new address is the artifact's runtime code.
+  - `anchor` refuses a file that is not canonical, simulates the call, sends it once, and checks
+    the event before writing `anchor.json`.
+  - `verify` signs nothing, and re-checks the file, the deployment, the code and the event.
+  - Records are never overwritten. Mainnet needs `FERMATA_ALLOW_MAINNET=yes`, as for paid runs.
+- **On Arc testnet:**
+  - ScoreAnchor is deployed at `0xFd82924Cb8652e2F58f4f3E9e3C6673800882990`, in
+    `0x2c257264…344e83`, for 0.0035 USDC of gas.
+  - The `testnet-m4-2` run file, against mock sellers, is anchored with root `0x09a1c8cd…0485cc`
+    in `0x97f8bd5f…5d20fbb`, for 0.00065 USDC.
+  - `verify` passes.
+- **Tests:** 185 TypeScript (11 new), 176 Python (8 new) and 6 Solidity.
+- **Not done yet:**
+  - no mainnet deploy: that needs approval;
+  - no mainnet run file to anchor, because the paid run hasn't been made;
+  - the mainnet uri is to be decided.
