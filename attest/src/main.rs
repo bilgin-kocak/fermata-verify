@@ -60,7 +60,9 @@ enum Cmd {
         /// The key itself, in hex. Prefer `--key-file`.
         #[arg(long, env = "NOTARY_PRIVATE_KEY", hide_env_values = true)]
         key: Option<String>,
-        #[arg(long, default_value_t = 120)]
+        /// Bound on one session. Above the buyer's 200 s bound on a proving attempt, which is
+        /// above its 180 s bound on a paid call.
+        #[arg(long, default_value_t = 240)]
         timeout_secs: u64,
     },
     /// Prove one HTTPS request through the notary and write its presentation.

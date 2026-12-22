@@ -182,7 +182,11 @@ export interface CallOutcome {
 }
 
 const DEFAULT_UNPAID_TIMEOUT_MS = 30_000;
-const DEFAULT_PAID_TIMEOUT_MS = 120_000;
+/**
+ * A paid call cut off here is paid and lost, so the bound is generous: Airscale documents a
+ * 150 s soft timeout, and AnyAPI reports Perplexity search's p99 latency at about 120 s.
+ */
+const DEFAULT_PAID_TIMEOUT_MS = 180_000;
 /** The facilitator's reason when settlement is accepted but not final yet. */
 const SETTLEMENT_PENDING = "settlement_pending";
 

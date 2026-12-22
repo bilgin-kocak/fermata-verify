@@ -77,7 +77,12 @@ request, with the same nonce, once without the prover, and records the call as `
 
 - TLS 1.2 only, with `ECDHE-ECDSA-AES128-GCM-SHA256` or `ECDHE-RSA-AES128-GCM-SHA256`, and key
   exchange on P-256 only. A seller that offers none of these is `unprovable`.
-- At most `--max-sent` bytes sent and `--max-recv` received (the buyer uses 6,144 and 16,384).
+- At most `--max-sent` bytes sent and `--max-recv` received (CLI defaults 4,096 and 16,384; the
+  buyer passes 6,144 and 131,072). A response past `--max-recv` fails the session after the
+  request was sent, so the buyer's limit is far above the shortlist's documented responses. The
+  limit costs nothing on a small response: proving time follows the bytes received.
+- The notary ends a session after `--timeout-secs` (default 240), above the buyer's 200 s bound
+  on an attempt.
   A larger response fails in phase `sent`: the call is paid and answered, and it is
   `unprovable`.
 - A healthy session takes 1 to 2 seconds and about 66 MB of traffic with the notary. MPC setup

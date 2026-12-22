@@ -51,12 +51,19 @@ export interface ProverConfig {
   readonly attemptTimeoutSecs: number;
 }
 
+/**
+ * A response past `maxRecv` fails the session after the paid request went out, so the call is
+ * paid and lost: the limit is set far above any response the shortlist documents (128 KiB). A
+ * larger limit costs nothing on a small response; proving time follows the bytes received (about
+ * 1.5 s for 1.5 kB and 9 s for 40 kB, locally). An attempt is bounded at 200 s, above the paid
+ * fetch's 180 s (payer.ts), and the notary's sessions at 240 s (`notary --timeout-secs`).
+ */
 export const DEFAULT_PROVER = {
   attempts: 3,
   maxSent: 6144,
-  maxRecv: 16384,
+  maxRecv: 131072,
   setupTimeoutSecs: 10,
-  attemptTimeoutSecs: 120,
+  attemptTimeoutSecs: 200,
 } as const;
 
 export interface ExecResult {
