@@ -23,7 +23,7 @@ is recorded here.
 402 probes of the 45 relevant listings. Rows 21 to 27.
 
 **Added in M2 (2026-12-22)**, from building the questions: the FRED, BLS and SEC sources and the
-AIsa study's builder. Rows 28 to 35.
+AIsa study's builder. Rows 28 to 37.
 
 ## 1. Differences that change what we do
 
@@ -64,6 +64,8 @@ AIsa study's builder. Rows 28 to 35.
 | 33 | What to exclude | "every (series, period) and (company, fiscal year) pair in the study's `questions.json`" | The study's `practice.json` key is public in the same repository. | Its 3 pairs are excluded too: 26 series pairs and 25 company pairs in total, vendored in `bench/src/fermata_bench/study_pairs.json`. A company pair is excluded from all three 10-K families, because the study's key also names the filing. |
 | 34 | 10-K filings list | "the EDGAR submissions API" | `filings.recent` holds at least one year or 1,000 filings. A large filer's older 10-Ks are in the `filings.files` pages. | Also fetch the pages whose `filingTo` is on or after 2018-06-01. Only original `10-K` forms count, and a report date with two of them is left out. |
 | 35 | Companies | The study's 26 | 60 questions in the 10-K families, with one company per family and no (company, fiscal year) pair used twice, need more companies than that. | 45 companies: the study's 26 plus 19 of the same kind (`sources.py`). At fetch, each CIK is checked against SEC's `company_tickers.json`. |
+| 36 | `SEC_USER_AGENT` | "Send a descriptive `SEC_USER_AGENT` with a contact email" | In a cloud session an environment variable reaches only sessions started after it is set, and a privacy guard stops the agent writing the operator's address itself. | The operator saved the same value as a network secret for `data.sec.gov` and `www.sec.gov`, and the proxy sets the `User-Agent` header on those requests. `fetch --sec-agent-from-network-secret` sends a placeholder that the proxy replaces, so the address never enters the container. The snapshot manifest records which way the header was set. Run locally, the fetcher reads `SEC_USER_AGENT` from the environment or `.env`. |
+| 37 | EDGAR's two lists of 10-Ks | (not stated) | For Salesforce's fiscal year ended 31 January 2021, the submissions list gives accession `0001108524-22-000008` (filed 2021-03-17), while the XBRL company facts give `0001108524-21-000014` for the same filing date. It is the only one of 359 10-K rows since 2019 whose accession year differs from its filing year. | The builder uses a 10-K only when both sources agree on its accession number and filing date, so this fiscal year is left out of all three 10-K families. |
 
 ## 2. Facts confirmed with no difference
 

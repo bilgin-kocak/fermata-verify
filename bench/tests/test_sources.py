@@ -93,6 +93,11 @@ def test_sec_user_agent_from_env_then_dotenv(tmp_path):
         src.sec_user_agent({}, dotenv)
 
 
+def test_sec_user_agent_from_a_network_secret_is_a_placeholder(tmp_path):
+    agent = src.sec_user_agent({}, tmp_path / ".env", from_network_secret=True)
+    assert agent == src.NETWORK_SECRET_PLACEHOLDER and "@" not in agent
+
+
 def fred_body(series: str) -> bytes:
     return f"observation_date,{series}\n2024-01-04,6.62\n".encode()
 
@@ -158,6 +163,7 @@ def test_fetch_sec_trims_and_sends_the_agent(tmp_path):
     subs = snapshot.read_json("sec/submissions/CIK0000000042.json")
     assert [r["accessionNumber"] for r in subs["annual_reports"]] == ["0000000042-19-000001", "0000000042-24-000001"]
     assert snapshot.read_json("sec/company_tickers.json") == {"ACME": {"cik_str": 42, "ticker": "ACME", "title": "ACME CORP"}}
+    assert snapshot.manifest["sec_user_agent"] == "SEC_USER_AGENT"
     files = {r["url"]: r["file"] for r in snapshot.manifest["requests"]}
     assert files[src.SEC_SUBMISSIONS_PAGE.format(name="CIK0000000042-submissions-001.json")] == "sec/submissions/CIK0000000042.json"
 
@@ -174,3 +180,11 @@ def test_company_list_has_no_duplicates_and_keeps_the_studys_26():
     ciks = [c.cik for c in src.COMPANIES]
     assert len(set(tickers)) == len(tickers) == 45 and len(set(ciks)) == len(ciks)
     assert tickers[:26][-1] == "QCOM"
+
+
+def test_fetch_sec_records_that_a_network_secret_set_the_agent(tmp_path):
+    net = FakeNet(sec_routes())
+    snapshot = Snapshot(tmp_path)
+    src.fetch_sec(snapshot, net.fetcher(), src.NETWORK_SECRET_PLACEHOLDER, [ACME])
+    assert all(h.get("User-agent") == src.NETWORK_SECRET_PLACEHOLDER for _, h, _ in net.calls)
+    assert snapshot.manifest["sec_user_agent"].startswith("set by the environment's network secret")

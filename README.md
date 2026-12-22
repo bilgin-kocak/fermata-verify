@@ -14,9 +14,9 @@ How it will work:
    record for every call, TLSNotary proofs for a random sample of calls committed in advance, and an
    anchor of the run on Arc.
 
-> **Status: M1 done.** Discovery ran and 9 services were picked to score. No services have been
-> scored, no payments made, and no results published. The table below is kept up to date as
-> milestones land.
+> **Status: M2 at its checkpoint.** 9 services are picked, and 100 hidden questions with their keys
+> are built and frozen in `data/freeze.json`. No services have been scored, no payments made, and
+> no results published. The table below is kept up to date as milestones land.
 
 ## What's real vs planned
 
@@ -27,7 +27,7 @@ How it will work:
 | Arc network constants, USD↔USDC conversion, spending-cap config with a mainnet guard | Real (M0), tested | `buyer/src/` |
 | Discovery of candidate services on Arc: catalog search, unpaid 402 probes, suggested classes | Real (M1), tested | `buyer/src/discover.ts`, [`data/candidates.md`](data/candidates.md), `data/candidates.csv` |
 | Shortlist: 9 services (3 answer, 6 data) and the families each claims, picked by a person | Real (M1), validated | [`config/services.yaml`](config/services.yaml) |
-| Questions, hidden keys, frozen protocol | Planned (M2) | `bench/`, `docs/PROTOCOL.md` |
+| 100 hidden questions and keys from SEC EDGAR and FRED, deterministic checker, protocol frozen before any paid call | Real (M2), tested | `bench/`, [`docs/PROTOCOL.md`](docs/PROTOCOL.md), [`data/freeze.json`](data/freeze.json) |
 | Buyer with caps, ledger and settlement poller, tested on Arc testnet against mock sellers | Planned (M3) | `buyer/` |
 | TLSNotary proofs for a committed sample of paid calls | Planned (M4) | `attest/` |
 | Real adapters and the first mainnet run | Planned (M5), needs approval of the budget | `buyer/` |

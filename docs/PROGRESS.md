@@ -54,3 +54,49 @@ One short entry per milestone.
   each entry against `data/candidates.csv`.
 - Probing took three passes while the probe was being fixed (46, 46 and 45 unpaid requests), plus
   5 unpaid requests by hand to diagnose failures. No payments, no deployments, nothing published.
+
+## M2: Questions, keys and protocol (2026-12-22)
+
+- **Checker** (`bench/src/fermata_bench/checker.py`): harness-lab's `verify.py` ported, with
+  `match: "date"`, `match: "accession"` and the `wrong_period` diagnostic added. The study's own
+  tests pass unchanged. Rescoring the study's 788 recorded replies with its key gives the same
+  verdicts and values.
+- **Builder** (`sources.py` fetches, `build.py` builds offline from a saved snapshot): a secret
+  32-byte seed (`sha256` = `52ff84cf…c84c9`), the window 2019-01-01 to 2026-11-30, and 45
+  companies. No pair from the AIsa study's `questions.json` or `practice.json` is used. Rows 28 to
+  37 of [PORTING_NOTES.md](PORTING_NOTES.md) list where this differs from the study and the build
+  prompt, including a fix to how the study chose "as first reported".
+- **Sources:** 121 requests in all.
+  - FRED: 4 series. The BLS API refused on its anonymous daily quota, so CPI uses FRED's
+    `CPIAUCNS` mirror of the same index, and the keys say so.
+  - SEC: 116 requests at 5 a second or less (the ticker file, 45 company-facts files, 45
+    submissions lists and 25 older submissions pages). The `User-Agent` with the operator's contact
+    address was set by a network secret, so the address never entered the container (row 36).
+- **Build:**
+  - Counts are exactly as the spec asks: 20 in each 10-K family (12 in split A, 8 in split B) and
+    10 in each macro family (6 in A, 4 in B). The filing family has 10 filing dates and
+    10 accession numbers.
+  - Candidates: 310 revenue, 282 net income, 292 filing. Left out in the window:
+    - 75 for the AIsa study;
+    - 10 non-positive net incomes;
+    - 6 figures first reported outside the fiscal year's own 10-K;
+    - 19 10-Ks without their own `NetIncomeLoss` fact.
+  - Every filing key is confirmed by both SEC sources: accession number and filing date. Salesforce
+    FY2021 failed that check, because the two disagree on its accession number (row 37).
+- **Limitation found:** 37 of the 100 keys (21 in split A) equal another period's value within the
+  study's tolerances, including all 10 Treasury keys. An answer from such a period scores correct.
+  This is in the protocol's limitations.
+- **Protocol:** [PROTOCOL.md](PROTOCOL.md) and `config/protocol.json` set out the families,
+  splits, services, 2 repetitions, the caps ($0.10 a call, $60 a run), k = 10, the
+  recommendation rule and the seed commitment. Tests in Python (`test_protocol.py`) and
+  TypeScript (`protocol.test.ts`) fail if the code drifts from them.
+- **Freeze:** `data/freeze.json` holds the SHA-256 of 11 files: the questions, the keys, the build
+  report, the protocol, its parameters, the shortlist, the checker, the builder, the fetcher, the
+  seed rules and the study pairs. A CI test checks the 8 public files against it, so any change
+  needs a recorded amendment. It was committed before any paid call.
+- **Private files:** the seed, the source snapshot, the questions and the keys are in
+  `data/private/` (gitignored). They exist only where they were made.
+- **Tests:** 138 Python tests (all offline, on a synthetic snapshot) and 74 TypeScript tests.
+- No payments, deployments or publication. The only requests were the 121 above, to free public
+  sources.
+

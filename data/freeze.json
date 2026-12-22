@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "frozen_at": "2026-12-22T10:28:47+00:00",
+  "seed_sha256": "52ff84cf6231baea7dc44606f7b9852b918699e3a8daac931c37c44a222c84c9",
+  "questions": {
+    "total": 100,
+    "by_family": {
+      "tenk_revenue": {
+        "A": 12,
+        "B": 8
+      },
+      "tenk_net_income": {
+        "A": 12,
+        "B": 8
+      },
+      "tenk_filing": {
+        "A": 12,
+        "B": 8
+      },
+      "cpi_12m": {
+        "A": 6,
+        "B": 4
+      },
+      "mortgage_30y": {
+        "A": 6,
+        "B": 4
+      },
+      "treasury_10y": {
+        "A": 6,
+        "B": 4
+      },
+      "fed_funds": {
+        "A": 6,
+        "B": 4
+      }
+    }
+  },
+  "files": [
+    {
+      "role": "questions",
+      "path": "data/private/questions.jsonl",
+      "sha256": "252bb88f679838ff66ba495c13bd72b5cc3d5a1731f61bdb63326b06fad8f7a4",
+      "private": true
+    },
+    {
+      "role": "keys",
+      "path": "data/private/keys.jsonl",
+      "sha256": "2a4337edee5a65313ead0c7fab0a0a436d22abce530b72a4939ca87e04526407",
+      "private": true
+    },
+    {
+      "role": "build report",
+      "path": "data/private/build.json",
+      "sha256": "c78d498eb55f919d8414282186d712f95646c2cb20525b8b20d9984f896a6137",
+      "private": true
+    },
+    {
+      "role": "protocol",
+      "path": "docs/PROTOCOL.md",
+      "sha256": "f41208a0459d1c064d0fbd0c51a8e0f78a8913334fac41322243d91941c2c0de",
+      "private": false
+    },
+    {
+      "role": "protocol parameters",
+      "path": "config/protocol.json",
+      "sha256": "680aa6935e43e05813d2e8bb093665e374e939371bb86807639193cf9889f42f",
+      "private": false
+    },
+    {
+      "role": "services",
+      "path": "config/services.yaml",
+      "sha256": "0c087db05fb4d82d88bba84bcec9bd40fb4545368ddce2e7346dd8f26ab3c0fd",
+      "private": false
+    },
+    {
+      "role": "checker",
+      "path": "bench/src/fermata_bench/checker.py",
+      "sha256": "b8a56091ed92313071554cf17cf5ca09257b98c41d7eb42ab9c0d71d20f8c2a5",
+      "private": false
+    },
+    {
+      "role": "question builder",
+      "path": "bench/src/fermata_bench/build.py",
+      "sha256": "7f7942409c926c040ccad313f12c3b9e5ad67efa556d94ae66f9fe519e9d1e06",
+      "private": false
+    },
+    {
+      "role": "source fetcher",
+      "path": "bench/src/fermata_bench/sources.py",
+      "sha256": "de52f82408b30189f3466420a95360da887972bc9195543b6432667f7ff0e800",
+      "private": false
+    },
+    {
+      "role": "seed and sampling rules",
+      "path": "bench/src/fermata_bench/seed.py",
+      "sha256": "76855c20cb61512a1aa0dfcb8fa160a5c2e04256a340e60edb15c958bda1fab6",
+      "private": false
+    },
+    {
+      "role": "study pairs excluded",
+      "path": "bench/src/fermata_bench/study_pairs.json",
+      "sha256": "fdc79bc4fee981fb6f40c536812f8fbbcdd67d19c5a66baaee882321a0368e60",
+      "private": false
+    }
+  ],
+  "amendments": []
+}

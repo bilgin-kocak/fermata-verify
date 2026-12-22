@@ -6,8 +6,9 @@ cf1c7da5ce55c88a5df3c8b0bab355512d55e8d9 (``fetch``, ``fred_series``, ``bls_cpi`
 Copyright (c) 2026 Bilgin Kocak: see bench/LICENSE-harness-lab.
 
 Changes from the original: fetching is split from building, so the build is a pure function of a
-snapshot and the seed; SEC requests carry the operator's ``SEC_USER_AGENT`` and are paced to at
-most 5 a second (SEC's limit is 10); the 10-K filing list comes from the EDGAR submissions API.
+snapshot and the seed; SEC requests carry the operator's ``SEC_USER_AGENT`` (or, in a cloud
+session, the same value set by the environment's network secret) and are paced to at most 5 a
+second (SEC's limit is 10); the 10-K filing list comes from the EDGAR submissions API.
 
 A snapshot is a folder under ``data/private/sources/``:
 
@@ -149,8 +150,21 @@ def read_dotenv(path: Path) -> dict[str, str]:
     return values
 
 
-def sec_user_agent(env: dict[str, str] | None = None, dotenv: Path | None = None) -> str:
-    """SEC_USER_AGENT from the environment, else from .env. SEC asks for a contact email in it."""
+# Sent instead of the agent when the environment's network secret supplies it: the proxy replaces
+# this header on requests to the sec.gov hosts, so the real value never enters the container.
+NETWORK_SECRET_PLACEHOLDER = "user-agent-set-by-network-secret"
+
+
+def sec_user_agent(
+    env: dict[str, str] | None = None, dotenv: Path | None = None, *, from_network_secret: bool = False
+) -> str:
+    """SEC_USER_AGENT from the environment, else from .env. SEC asks for a contact email in it.
+
+    With ``from_network_secret``, the cloud environment's network secret for data.sec.gov and
+    www.sec.gov sets the header instead, and the request carries only a placeholder.
+    """
+    if from_network_secret:
+        return NETWORK_SECRET_PLACEHOLDER
     env = os.environ if env is None else env
     value = (env.get("SEC_USER_AGENT") or "").strip()
     if not value:
@@ -344,6 +358,11 @@ def fetch_sec(
     companies: Iterable[Company] = COMPANIES,
 ) -> list[str]:
     headers = {"User-Agent": user_agent, "Accept-Encoding": "identity"}
+    snapshot.manifest["sec_user_agent"] = (
+        "set by the environment's network secret for data.sec.gov and www.sec.gov"
+        if user_agent == NETWORK_SECRET_PLACEHOLDER
+        else "SEC_USER_AGENT"
+    )
     companies = list(companies)
     raw = fetcher.get(SEC_TICKERS, headers)
     tickers = {row["ticker"]: row for row in json.loads(raw).values()}

@@ -64,7 +64,10 @@ How they are drawn:
   that filing is the fiscal year's own original 10-K in the EDGAR submissions list, with the same
   accession number and filing date. Non-positive figures are left out.
 - **Filings.** Only original 10-Ks count, not 10-K/A. A fiscal year with more than one original
-  10-K is left out.
+  10-K is left out. The fiscal year a filing question names comes from that 10-K's own
+  `NetIncomeLoss` fact, with the same accession number and filing date as the EDGAR submissions
+  list, so each filing key is confirmed by both SEC sources. A 10-K without such a fact is left out
+  (19 in the window, from companies that tag net income under another name).
 - **Nothing from the AIsa study.** Its answer key is public. No question uses a (series, period)
   or (company, fiscal year) pair from its `questions.json`, or from its `practice.json`, whose key
   is public too: 26 series pairs and 25 company pairs, vendored in `study_pairs.json`. A company
@@ -239,6 +242,12 @@ the buyer wallet is funded. The run cap of $60 is enforced in code whatever the 
 - A provider might tell notarized calls apart by latency. The sample is committed in advance, and
   the latency difference is reported.
 - Exa answer is listed at exactly the per-call cap, so any price rise takes it out of the run.
+- A key can equal another period's value within its tolerance. In this draw 37 of the 100 keys
+  (21 in split A) do: all 10 `treasury_10y` keys, 9 `cpi_12m`, 6 `mortgage_30y`, 6 `fed_funds`,
+  4 `tenk_revenue` and 2 `tenk_net_income`, and none in `tenk_filing`. For 8 of the Treasury keys
+  such a day lies within a week of the asked one. An answer taken from that period scores correct,
+  because the checker scores the value, not where it came from. The tolerances are the study's,
+  kept so the two can be compared, and `wrong_period` catches the cases where the value differs.
 
 ## Amendments
 

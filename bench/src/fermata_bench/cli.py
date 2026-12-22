@@ -2,7 +2,8 @@
 
     uv run fermata-bench seed
     uv run fermata-bench fetch --part macro            # FRED and BLS, no contact details needed
-    uv run fermata-bench fetch --part sec --into DIR    # needs SEC_USER_AGENT
+    uv run fermata-bench fetch --part sec --into DIR    # needs SEC_USER_AGENT, or
+        --sec-agent-from-network-secret where a network secret sets the header
     uv run fermata-bench build --sources DIR
     uv run fermata-bench freeze
     uv run fermata-bench verify-freeze
@@ -33,7 +34,8 @@ def cmd_fetch(args: argparse.Namespace) -> int:
         notes += sources.fetch_macro(snapshot, fetcher)
         snapshot.save()
     if args.part in ("sec", "all"):
-        notes += sources.fetch_sec(snapshot, fetcher, sources.sec_user_agent())
+        agent = sources.sec_user_agent(from_network_secret=args.sec_agent_from_network_secret)
+        notes += sources.fetch_sec(snapshot, fetcher, agent)
         snapshot.save()
     for note in notes:
         print(f"note: {note}")
@@ -72,6 +74,11 @@ def main(argv: list[str] | None = None) -> int:
     fetch = sub.add_parser("fetch", help="fetch sources into a private snapshot")
     fetch.add_argument("--part", choices=("macro", "sec", "all"), default="all")
     fetch.add_argument("--into", help="add to an existing snapshot folder")
+    fetch.add_argument(
+        "--sec-agent-from-network-secret",
+        action="store_true",
+        help="the environment's network secret sets User-Agent on sec.gov requests; send a placeholder",
+    )
     fetch.set_defaults(run=cmd_fetch)
     build = sub.add_parser("build", help="build questions and keys from a snapshot")
     build.add_argument("--sources", required=True, help="snapshot folder")
