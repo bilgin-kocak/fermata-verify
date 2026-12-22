@@ -14,10 +14,11 @@ How it will work:
    record for every call, TLSNotary proofs for a random sample of calls committed in advance, and an
    anchor of the run on Arc.
 
-> **Status: M3 at its checkpoint.** 9 services are picked, 100 hidden questions with their keys are
+> **Status: M4 at its checkpoint.** 9 services are picked, 100 hidden questions with their keys are
 > frozen in `data/freeze.json`, and the buyer has paid mock sellers on Arc testnet and reconciled
-> to the cent. No real services have been scored, no mainnet payments made, and no results
-> published. The table below is kept up to date as milestones land.
+> to the cent. Sampled calls to the mocks are proved with TLSNotary through a notary we run, and
+> every presentation verifies offline. No real services have been scored or proved, no mainnet
+> payments made, and no results published. The table below is kept up to date as milestones land.
 
 ## What's real vs planned
 
@@ -30,15 +31,15 @@ How it will work:
 | Shortlist: 9 services (3 answer, 6 data) and the families each claims, picked by a person | Real (M1), validated | [`config/services.yaml`](config/services.yaml) |
 | 100 hidden questions and keys from SEC EDGAR and FRED, deterministic checker, protocol frozen before any paid call | Real (M2), tested | `bench/`, [`docs/PROTOCOL.md`](docs/PROTOCOL.md), [`data/freeze.json`](data/freeze.json) |
 | Buyer with caps, ledger and settlement poller, tested on Arc testnet against mock sellers | Real (M3), tested offline and on Arc testnet | `buyer/`, `data/runs/testnet-m3-*` |
-| TLSNotary proofs for a committed sample of paid calls | Planned (M4) | `attest/` |
+| TLSNotary proofs for a committed sample of paid calls, verified offline; notary public key published | Real (M4), tested on Arc testnet against HTTPS mock sellers; no real seller proved yet | `attest/`, `buyer/src/prover.ts`, [`data/notary.json`](data/notary.json), `data/runs/testnet-m4-*` |
 | Real adapters and the first mainnet run | Planned (M5), needs approval of the budget | `buyer/` |
 | Scoring and analysis | Planned (M6) | `bench/` |
 | ScoreAnchor contract on Arc | Planned (M7), mainnet deploy needs approval | `contracts/` |
 | Published results: site, JSON, HTTP API, MCP server | Planned (M8) | `site/`, `api/`, `data/published/` |
 | Outside-agent example | Planned (M9) | `examples/outside-agent/` |
 
-**We run the notary.** TLSNotary proofs will be produced with a notary we operate. Independent
-notaries are planned, not in place.
+**We run the notary.** TLSNotary proofs are produced with a notary we operate. Its public key is
+in [`data/notary.json`](data/notary.json). Independent notaries are planned, not in place.
 
 ## Layout
 
@@ -58,7 +59,8 @@ docs/                    protocol, methodology, limitations, disputes, demo, app
 
 ## Development
 
-Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22 with pnpm 10.
+Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22.19+ with pnpm 10, and for
+`attest/` Rust (the toolchain is pinned in `attest/rust-toolchain.toml`).
 
 ```bash
 uv sync

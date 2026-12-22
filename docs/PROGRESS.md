@@ -171,3 +171,78 @@ testnet facilitator.
   which already included run 2's spending. A run's closing balance is now the next run's opening
   balance (row 45). Both runs reconcile to zero.
 - Testnet only. No mainnet use and nothing published.
+
+## M4: Sampled proofs, on testnet (2026-12-22)
+
+- **`attest/`**: fermata-stellar's attestor (`c5d99a52`), trimmed. It keeps `notary`, `prove` and
+  `verify --offline`, on TLSNotary v0.1.0-alpha.15 (rev `47aee45b`), and drops `serve`,
+  `hashes`, the Stellar and escrow code, and keccak hashes (PORTING_NOTES row 49). Added:
+  - `keygen` and `pubkey` for the notary key;
+  - redaction of both x402 payment headers, `X-PAYMENT` (v1) and `PAYMENT-SIGNATURE` (v2), checked
+    against `@x402/core` (row 46);
+  - a phase in every result (`setup`, `handshake`, `sent`). Only `setup` is retried, and `sent` is
+    set before any application data goes to the seller. The original retried every failure (row 47);
+  - one JSON result for every outcome, the response as read (`--response-out`) even when
+    notarization fails, and a fix for a hang after a failed TLS session (row 50).
+- **Notary key**: made with `keygen` into `data/private/notary.key` (gitignored). The public key is
+  published in [`data/notary.json`](../data/notary.json). We run this notary.
+- **Buyer** (`buyer/src/prover.ts`, `runner.ts`, command `run.ts --prove`): for each call where
+  `sampled(n)` is true:
+  1. The payer reads the 402 requirements, checks the caps and signs with the SDK's scheme, as for
+     any call.
+  2. The signed request goes through `fermata-attest prove`: a fresh process per attempt, headers on
+     stdin, one proof at a time.
+  3. The presentation goes to `data/private/runs/<id>/presentations/`, is verified offline against
+     the published key, origin, target, method, status and response hash, and its SHA-256 goes in
+     the ledger. `prove_status` is `proved` only after that check passes.
+  - **Never paying twice.** A failure in `setup` is retried with the same signed request. After
+    `handshake` (the seller was not sent the request) the same signed request, with the same nonce,
+    goes out once by plain `fetch`, and the call is `unprovable` with the reason. After `sent`, or
+    with no result from the prover, nothing more is sent.
+  - Every paid request carries the same headers whether proved or not (row 52). The record's
+    `proof` field holds the phase, attempts, timings and sizes.
+- **Mock sellers over HTTPS**: `serve-mocks.ts --tls-dir` with a test CA
+  (`attest/scripts/gen-test-ca.sh`), plus a TLS 1.3-only listener (`--tls13-port`). The run's
+  `mock-answer-tls13` service exercises the unprovable path.
+- **Tests:** 123 TypeScript and 140 Python, and in Rust 14 unit tests and 5 integration tests with
+  real MPC-TLS sessions. New:
+  - each branch of the proving transport against a scripted prover;
+  - an end-to-end runner test with the real prover and notary behind the real seller middleware,
+    which checks that each payment is settled exactly once;
+  - the attestor's tests: the seller sees one paid request, the payment header is hidden, a
+    TLS 1.3-only seller is never sent the request, a failure after sending is not retried, and a
+    wrong key, tampered byte or wrong roots fail verification.
+  - CI has a new job that builds the attestor and runs all of these.
+- **Arc testnet**, mock sellers over HTTPS, our notary, Circle's testnet facilitator:
+  - `k = 3` for these runs, not the protocol's 10, so every path is exercised. Each run has its own
+    seed.
+  - **Run `testnet-m4-1`**: 60 paid calls, 15 sampled.
+    - 10 proved, all of them to TLS 1.2 sellers, including 1 to fails-after-payment, which was
+      proved with its HTTP 500.
+    - 5 unprovable, all to the TLS 1.3 seller, in phase `handshake`. Each was answered by one plain
+      send.
+    - Every presentation was checked again offline from the files: the SHA-256 matched, the
+      published key verified, the response hash matched the ledger, and `payment-signature` was the
+      only hidden header. With Mozilla's roots alone, every presentation was refused (the mocks
+      use a test CA).
+    - All 60 transfers `completed`. The ledger's $0.060 matched the Gateway balance change,
+      $0.948 to $0.888, to the cent.
+    - Scoring with the fixture keys gave the same results as M3. The TLS 1.3 service got 12 of 12
+      correct.
+  - **Run `testnet-m4-2`**, after the header change of row 52: 60 paid calls, 19 sampled.
+    - 17 proved, including 5 to fails-after-payment, and 2 unprovable to the TLS 1.3 seller.
+      Every sampled call was proved or marked unprovable on its first attempt.
+    - All 17 presentations were checked again offline, as in run 1.
+    - All 60 transfers `completed` in one batch transaction. The ledger's $0.060 matched the
+      Gateway balance change, $0.888 to $0.828, to the cent.
+    - Scoring gave the same results as run 1.
+  - In both runs, 34 sampled calls: 27 proved, and 7 unprovable with a reason. All 27
+    presentations verify offline.
+  - **Latency** (row 52): proved calls took a median 0.27 s and 0.29 s in the two runs, against
+    0.17 s for unsampled calls. The prover's 1.5 to 1.8 s per proof is mostly MPC work with the
+    notary, before the seller is contacted. Requests were at most 1,931 bytes, against a
+    `max_sent` of 6,144.
+- **Not done yet:** no real seller has been proved. This container's outbound HTTPS is intercepted
+  by a proxy, so M5 must prove from a machine that reaches sellers directly (row 54). M5 also has
+  to check each real seller's TLS version, and how many sellers this build cannot prove (row 48).
+- Testnet only. No mainnet use and nothing published.
