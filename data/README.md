@@ -25,11 +25,25 @@
   a split-A run the split-B `confirmation-plan.json` ([METHODOLOGY.md](../docs/METHODOLOGY.md)).
   `runs/<run>/run.json` (M7) is the public run file, in RFC 8785 canonical form. Its SHA-256 is the
   root that `anchor.json`, next to it, records as anchored on Arc ([ANCHOR.md](../docs/ANCHOR.md)).
-- `published/<run_id>/`: what a published run contains (M8).
+- `published/` (M8): the published results, written by `fermata-bench publish` once publishing is
+  approved, and read by the site, the API and the MCP server. Empty until then.
+  - `index.json`: every published run with its date, root, anchor transaction and the SHA-256 of
+    each of its files, and which run is current for scoring (split A) and for confirmation
+    (split B).
+  - `notary.json`: the notary's public key, as above.
+  - `<run_id>/`: `run.json`, the anchored run file, byte for byte, and `anchor.json`; then taken
+    from it, `questions.jsonl`, `keys.jsonl`, `calls.jsonl` and `settlements.jsonl`; the analysis
+    (`analysis.json`, `tables.md`, `charts/`); `services.json`, how each service was called and
+    paid; and what the run followed (`protocol.md`, `protocol.json`, `freeze.json`). A split-B run
+    adds `confirmation.json`. No response body and no ANSWER line is in any of them.
+- `sample/` (M8): the same layout built from `runs/testnet-m4-2/`, a testnet run against our own
+  mock sellers, to show the format and to test the site and API. Its services are test sellers,
+  not providers, and every page and answer built from it says so. `publish` keeps the two apart:
+  it refuses a mock run for `published/` and a real one for `sample/`.
 - `private/`: **gitignored.** Discovery snapshots (`private/discovery/`, a cache for
   `discover --from`), the secret seed (`seed.hex`), the source snapshots the questions were built
   from (`sources/<time>/`, with a manifest of every response's hash), the hidden questions and
   keys (`questions.jsonl`, `keys.jsonl`, `build.json`), response bodies and TLSNotary
-  presentations. These files exist only where they were made: keep a copy, because the freeze
+  presentations, and the private reports to providers (`reports/<run_id>/`, M8). These files exist only where they were made: keep a copy, because the freeze
   commits to their hashes and the run needs them. Provider data may be licensed, so full evidence goes only
   privately to the provider concerned, on request or in a dispute.

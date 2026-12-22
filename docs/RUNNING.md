@@ -245,8 +245,64 @@ FERMATA_CHAIN=arc pnpm -C buyer anchor verify --file ../data/runs/mainnet-a-1/ru
 Commit `contracts/deployments/arc.json`. The run file and its `anchor.json` stay uncommitted until
 publishing is approved.
 
-## 11. Don't publish yet
+## 11. Private reports to providers: stop
 
-`data/runs/pilot-1-*`, `data/runs/mainnet-a-1/` and `data/runs/mainnet-b-1/` stay uncommitted
-until publishing is approved (M8). Raw responses and full presentations stay in `data/private/` and are never published:
-provider data may be licensed.
+Before anything is published, each provider gets its own numbers and every call of its that was
+not correct, with our key, the key's source and the evidence hashes ([DISPUTES.md](DISPUTES.md)):
+
+```bash
+uv run fermata-bench provider-reports --run data/runs/mainnet-a-1 --reply-by <date>
+```
+
+It writes `data/private/reports/mainnet-a-1/<service>.md` and `.json`, and refuses any folder
+outside `data/private/`. **Stop here.** The reports go to the providers by hand, and publishing
+waits for their replies. A correction we accept is an amendment: rescore, write a new run file
+under a new run id, and anchor it.
+
+## 12. Publish: needs approval
+
+Nothing is published until it is approved in chat. Then:
+
+```bash
+uv run fermata-bench publish --run data/runs/mainnet-a-1
+```
+
+It refuses a run file whose root is not the anchored one, a run without keys, tables or charts
+from a different analysis, and protocol files whose hashes differ from `freeze.json`. It writes
+`data/published/mainnet-a-1/` and `data/published/index.json`. A split-B run names the run it
+confirms:
+
+```bash
+uv run fermata-bench publish --run data/runs/mainnet-b-1 --confirms data/runs/mainnet-a-1
+```
+
+Commit `data/published/`. The run folders `data/runs/pilot-1-*`, `mainnet-a-1/` and `mainnet-b-1/`
+stay out of git even then: their `calls.jsonl` keeps each reply's ANSWER line, which is the
+provider's text. The published run file leaves those lines out, and keeps the parsed value, the
+verdict and the body's hash. Raw responses and full presentations stay in `data/private/` and are
+never published: provider data may be licensed.
+
+## 13. Deploy: needs approval
+
+The image serves the site, the API, the published files and the MCP server from one process over
+`data/published/`, and needs no secret:
+
+```bash
+docker build -t fermata-verify .
+```
+
+```bash
+docker run -p 8787:8787 fermata-verify
+```
+
+Check it before pointing anyone at it:
+
+```bash
+curl -s localhost:8787/v1/tasks
+```
+
+```bash
+curl -s "localhost:8787/v1/recommend?family=treasury_10y&max_price_usd=0.05"
+```
+
+Where it runs needs approval: any host that runs a container image will do.

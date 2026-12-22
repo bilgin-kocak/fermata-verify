@@ -26,8 +26,8 @@ The results are published only after providers have had the time stated in the r
    anchored again on Arc. The earlier anchor stays onchain, so the change is visible.
 4. If we were not wrong, we reply with what we checked.
 
-Either way, the published dispute log summarises your reply and our answer, unless you ask us to
-leave your words out.
+Either way, the log at the end of this page summarises your reply and our answer, unless you ask
+us to leave your words out.
 
 ## What we can and cannot correct
 
@@ -46,3 +46,7 @@ transactions are public, and the whole run file is anchored on Arc. You can ther
 the body you sent us is the one we scored: hash it and compare. For a sampled call, a presentation
 signed by our notary ([`data/notary.json`](../data/notary.json)) shows the body came from your
 server over TLS. We run that notary, and say so: see [LIMITATIONS.md](LIMITATIONS.md).
+
+## Log
+
+No dispute yet: no real run has been published.

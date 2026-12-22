@@ -416,3 +416,52 @@ steps 8 and 9).
   ([RUNNING.md](RUNNING.md) step 10).
 - **Not done yet:** the mainnet deploy and anchors run on the machine that holds the mainnet key,
   after the paid split-A run is reconciled, so none has happened yet.
+
+## M8: Publish (2026-12-22), built on the testnet sample, at the reports checkpoint
+
+- **Private provider reports** (`fermata-bench provider-reports`, `bench/src/fermata_bench/reports.py`).
+  - One report per provider: its numbers in each family, with its rank. Then every call of its
+    that was not correct, with:
+    - the question, our key, the key's source and tolerance;
+    - its parsed reply and ANSWER line, and the error;
+    - the evidence hashes: body SHA-256, and for a sampled call its presentation's SHA-256 and
+      proof status;
+    - the payment and the settlement transaction.
+  - It ends with how to dispute ([DISPUTES.md](DISPUTES.md)). Written as Markdown and JSON to
+    `data/private/reports/<run_id>/`; the command refuses any folder outside `data/private/`.
+- **Publish step** (`fermata-bench publish`, `bench/src/fermata_bench/publish.py`).
+  - It splits the anchored run file into `data/published/<run_id>/`, with the analysis, the
+    services and how they were paid, and the protocol files. It updates `index.json`, which holds
+    every file's SHA-256, and copies the notary's public key.
+  - It refuses:
+    - a run file that is not the anchored one;
+    - a run without keys;
+    - an analysis folder that differs from the run file;
+    - protocol files that differ from the freeze;
+    - a split-B run without the run it confirms;
+    - a mock run in `data/published/`, or a real one in the sample.
+  - `data/sample/` is the testnet run `testnet-m4-2` against mock sellers, published that way; a
+    test rebuilds it byte for byte.
+- **API and MCP server** (`api/`: Hono, `@modelcontextprotocol/sdk`).
+  - HTTP: `GET /v1/tasks`, `/v1/scores?family=&split=`, `/v1/recommend?family=&max_price_usd=&min_accuracy=`,
+    `/v1/runs/:id`, and the published files under `/data/`.
+  - MCP: `list_tasks`, `get_scores` and `recommend_service`, over stdio and stateless streamable
+    HTTP at `/mcp`.
+  - `recommend` walks the ranking the frozen rule produced and returns the first service within
+    the caller's price and accuracy limits. It returns the service's resource URL, its x402 terms
+    with a `max_amount_usd`, its split-B status and links to the evidence. It never ranks anew.
+  - Free, read-only, no key. Answers from the sample say they are sample data.
+- **Site** (`site/`): built from the same queries as the API.
+  - One page per family: every service with its accuracy and interval, cost per correct answer,
+    price, latency, settlement transactions on the Arc explorer, and the run date on every row.
+  - A page per run with its anchor, reconciliation and file hashes.
+  - The method, protocol, limitations, disputes and anchor docs. The API serves the built site,
+    so one process serves everything.
+- **Image** (`Dockerfile`, `.dockerignore` as an allow-list): builds the site over a publication
+  and serves it with the API. Built and run here on the sample. No secret is needed or included,
+  and it runs as an unprivileged user.
+- **Tests:** 226 TypeScript (23 api, 15 site, 188 buyer), 193 Python (17 new), 6 Solidity.
+- **Not done yet:**
+  - Nothing real is published and nothing is deployed: there are no real results until the paid
+    run. The provider reports for it are the next stop ([RUNNING.md](RUNNING.md) step 11).
+  - Publishing and deploying each need approval (steps 12 and 13).

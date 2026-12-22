@@ -14,7 +14,7 @@ How it will work:
    record for every call, TLSNotary proofs for a random sample of calls committed in advance, and an
    anchor of the run on Arc.
 
-> **Status: M7 anchor built and used on testnet; the paid run is next.** The 9 services picked at M1 are 8 since
+> **Status: M8 publishing built and tested on a testnet sample; the paid run is next.** The 9 services picked at M1 are 8 since
 > amendment 1, and 100 hidden questions with their keys are frozen in `data/freeze.json`. The
 > buyer has paid mock sellers on Arc testnet and reconciled to the cent, and sampled calls to the
 > mocks are proved with TLSNotary through a notary we run. Each real service has an adapter. An
@@ -22,8 +22,10 @@ How it will work:
 > it and a pilot is approved. It runs where the prover reaches the sellers directly
 > ([docs/RUNNING.md](docs/RUNNING.md)). The analysis that applies the recommendation rule has
 > been tested on the testnet runs only. ScoreAnchor is deployed on Arc testnet, and a testnet run
-> file is anchored there. The mainnet deploy and anchors are approved and come after the paid run. No real service has been paid,
-> scored or proved yet, and no results are published. The table below is kept up to date as milestones land.
+> file is anchored there. The mainnet deploy and anchors are approved and come after the paid run. The provider reports,
+> the publish step, the site, the API and the MCP server are built and tested on a sample from a
+> testnet run against our own mock sellers. No real service has been paid, scored or proved yet,
+> no results are published, and nothing is deployed. The table below is kept up to date as milestones land.
 
 ## What's real vs planned
 
@@ -44,7 +46,9 @@ How it will work:
 | Split-B confirmation of each family's pick and runner-up | Planned: runs after split A, and its spend needs separate approval | `buyer/src/run.ts --plan` |
 | ScoreAnchor contract: no owner, no upgrade path; tested with Arc Foundry | Real (M7) on Arc testnet, with a testnet run file anchored; mainnet deploy approved, not done yet (it follows the paid run) | `contracts/`, [`docs/ANCHOR.md`](docs/ANCHOR.md) |
 | Run file and root: allow-listed public fields, RFC 8785 canonical form, root = its SHA-256 | Real (M7), tested in Python and TypeScript; built only from the testnet run so far | `bench/src/fermata_bench/runfile.py`, `buyer/src/anchor.ts`, [sample](data/runs/testnet-m4-2/run.json) |
-| Published results: site, JSON, HTTP API, MCP server | Planned (M8) | `site/`, `api/`, `data/published/` |
+| Private report to each provider before publishing: its numbers, its wrong answers with our keys and evidence hashes | Real (M8), tested on the testnet run; none sent yet, as there is no real run | `bench/src/fermata_bench/reports.py`, [`docs/DISPUTES.md`](docs/DISPUTES.md) |
+| Publish step: the anchored run file split into public JSON, with an index of every file's hash | Real (M8), tested; only the testnet sample is published, to show the format | `bench/src/fermata_bench/publish.py`, [`data/sample/`](data/sample/), `data/published/` (empty) |
+| Site, HTTP API and MCP server (stdio and streamable HTTP), read-only and free; one container image | Real (M8), tested on the sample; not deployed. Publishing real results and deploying each need approval | `site/`, `api/`, `Dockerfile` |
 | Outside-agent example | Planned (M9) | `examples/outside-agent/` |
 
 **We run the notary.** TLSNotary proofs are produced with a notary we operate. Its public key is
@@ -61,7 +65,8 @@ api/                     TypeScript: HTTP API and MCP server over published resu
 site/                    static scores site built from published JSON
 examples/outside-agent/  what an outside user runs
 config/                  services.yaml (the shortlist), protocol parameters
-data/                    runs, ledger; data/private/ (bodies, keys, presentations) is gitignored
+data/                    runs, ledger, published/ and sample/; data/private/ (bodies, keys,
+                         presentations, provider reports) is gitignored
 docs/                    protocol, methodology, limitations, disputes, demo, application facts,
                          porting notes, progress
 ```
@@ -108,6 +113,19 @@ analysed with:
 ```bash
 uv run fermata-bench analyze --run data/runs/<run_id>
 ```
+
+The site, the API and the MCP server read a publication. To try them on the sample:
+
+```bash
+pnpm -C site build -- --data ../data/sample
+```
+
+```bash
+FERMATA_DATA=data/sample pnpm -C api start
+```
+
+Then open `http://localhost:8787`, or ask `http://localhost:8787/v1/recommend?family=fed_funds`.
+[api/README.md](api/README.md) has the routes, the MCP tools and the container image.
 
 Copy `.env.example` to `.env` for local settings. `.env` and `data/private/` are gitignored and
 must never be committed. The buyer defaults to Arc testnet and refuses mainnet unless

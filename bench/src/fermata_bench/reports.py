@@ -31,8 +31,8 @@ DISPUTE_STEPS = (
     "listed here and we send it to you.",
     "If we were wrong, the correction is published as an amendment with its reason, and the run is "
     "rescored and anchored again. If we were not, we reply with what we checked.",
-    "Either way, your reply and our answer are summarised in the published dispute log, unless you "
-    "ask us to leave your words out.",
+    "Either way, your reply and our answer are summarised in the published dispute log (the log on "
+    "the disputes page), unless you ask us to leave your words out.",
 )
 
 
