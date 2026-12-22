@@ -1,0 +1,53 @@
+{
+  "schema": "fermata-verify/published-index/1",
+  "runs": [
+    {
+      "run_id": "testnet-m4-2",
+      "kind": "mock",
+      "network": "eip155:5042002",
+      "explorer": "https://explorer.testnet.arc.io",
+      "split": null,
+      "run_date": "2026-12-22",
+      "created_at": "2026-12-22T12:41:28.675Z",
+      "questions": 6,
+      "calls": 60,
+      "root": "0x09a1c8cd81ec0cbdd7c8ae065184ac8b8053a94b7871d9a3e0fb15e03e0485cc",
+      "anchor": {
+        "network": "eip155:5042002",
+        "contract": "0xFd82924Cb8652e2F58f4f3E9e3C6673800882990",
+        "tx": "0x97f8bd5f86782ec10eee29faf25853f19f7a11ebdb95320cb1f90d2645d20fbb",
+        "block": 78693939,
+        "block_timestamp": 1797954894,
+        "publisher": "0x11874f92dEBb533a3cd4f796A1F15adD1306177B",
+        "uri": "urn:fermata-verify:run:testnet-m4-2",
+        "explorer": "https://explorer.testnet.arc.io/tx/0x97f8bd5f86782ec10eee29faf25853f19f7a11ebdb95320cb1f90d2645d20fbb"
+      },
+      "path": "testnet-m4-2/",
+      "files": {
+        "analysis.json": "f5014ba5e5186378bbe8e69da268c6307fce0aa846e702ef55de4af8bb019730",
+        "anchor.json": "47e59902f1639ec8f0f7d10c76ba3725b05e8632cadd290a3da43039817a310f",
+        "calls.jsonl": "c3a2d203fb1abcc9de6eea426014de2490e5756ece2e78380cb6396dab8232c9",
+        "charts/fed_funds.png": "5f8a7c0623dbd058ffe2792769667ae3d0156a24b24b68ab8696f9292532f15d",
+        "charts/fed_funds.svg": "a04a6f8a03383431208fe250131ea720330004bf7a24c41778901e84efed8fca",
+        "charts/tenk_filing.png": "8f57e23f6686993076fa5686cfc6f3f3493b2fd64ab43ff8ad539ab8b7b3a1c0",
+        "charts/tenk_filing.svg": "b7a1fb0281e2168dde96d70bca5462914a0e6eb9bb34f3deba13b863d44a539c",
+        "charts/tenk_net_income.png": "2749dd88ff385b96ad0857b2f433389ede4f3319f1afeb5aaa235936b39990ff",
+        "charts/tenk_net_income.svg": "c8898c5b10c681d1d5b66aff04a4688c78ac8069c2dfc66b2adaa0aab26b3ac1",
+        "charts/tenk_revenue.png": "0d049c52cba371d40c6c37665d746e5a5a02d323c9896cfd3e19167121a20134",
+        "charts/tenk_revenue.svg": "0c56caeffe7653ac1c789f36d098b4af67351b4bc579b7e032bcb0899e3dcfc0",
+        "charts/treasury_10y.png": "93975b41bd3bd366dd175bc103f95004be7fa9ea2055d37fbbca120da3f71592",
+        "charts/treasury_10y.svg": "4d4e53e2515d6391e90894b15028dd1608d8ffc624a936e231a4e6e09addd6b3",
+        "keys.jsonl": "20cb34bfc176743c4a420b0f07db816fa1503330e83f9c7cb6759cc0bdeebe6d",
+        "protocol.json": "680aa6935e43e05813d2e8bb093665e374e939371bb86807639193cf9889f42f",
+        "protocol.md": "850e6535d28b30d0bed1b18b9465b747d879d0d4f60c2d6f9a36da5077326c15",
+        "questions.jsonl": "5359296fc28f307bdb0f90b755c37afb67adefd5870e5a28e06b6dd1c1932152",
+        "run.json": "09a1c8cd81ec0cbdd7c8ae065184ac8b8053a94b7871d9a3e0fb15e03e0485cc",
+        "services.json": "15c9d9aaf87220781e88ceb62a83144ad3069f6e2140e386e0b5a36c72e5b075",
+        "settlements.jsonl": "5b853c46f400679de498ad34cf5aaa322d63b815dc98f3e8b4fabc7fce7249f3",
+        "tables.md": "31782c4f0daef520d913eb099d3cc9642a448f198116befb03412018c9e2d8ca"
+      }
+    }
+  ],
+  "scoring": "testnet-m4-2",
+  "confirmation": null
+}

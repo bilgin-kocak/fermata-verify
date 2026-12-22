@@ -23,3 +23,10 @@ BUILD_REPORT = PRIVATE / "build.json"
 # Public from the freeze on: hashes of the questions, keys, protocol, checker and config.
 FREEZE = DATA / "freeze.json"
 PROTOCOL_PARAMETERS = CONFIG / "protocol.json"
+# The mock sellers, described like config/services.yaml, for the sample publication and reports.
+MOCK_SERVICES = REPO / "buyer" / "fixtures" / "mock" / "services.yaml"
+
+
+def listing_for(manifest: dict) -> Path:
+    """The services file that describes a run's services: the mock fixture for a mock run."""
+    return MOCK_SERVICES if manifest.get("kind") == "mock" else CONFIG / "services.yaml"

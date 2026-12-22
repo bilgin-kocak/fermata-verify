@@ -13,6 +13,8 @@
     uv run fermata-bench analyze --run data/runs/<run_id> [--confirm data/runs/<split-B run>]
     uv run fermata-bench run-file --run data/runs/<run_id> [--keys PATH] [--out PATH]
     uv run fermata-bench root FILE
+    uv run fermata-bench provider-reports --run data/runs/<run_id> [--reply-by YYYY-MM-DD]
+    uv run fermata-bench publish --run data/runs/<run_id> [--confirms data/runs/<split-A run>]
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import analyze as analysis, build as builder, runfile, exclusions, freeze, paths, pilot, report, score as scoring, seed as seeds, sources
+from . import analyze as analysis, build as builder, publish as publisher, reports as provider_reports, runfile, exclusions, freeze, paths, pilot, report, score as scoring, seed as seeds, sources
 
 
 def cmd_seed(_: argparse.Namespace) -> int:
@@ -135,6 +137,32 @@ def cmd_root(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_provider_reports(args: argparse.Namespace) -> int:
+    run_dir = Path(args.run_dir)
+    built = provider_reports.build(
+        run_dir,
+        questions_path=Path(args.questions) if args.questions else None,
+        keys_path=Path(args.keys) if args.keys else None,
+    )
+    out = Path(args.out) if args.out else paths.PRIVATE / "reports" / run_dir.name
+    for path in provider_reports.write(built, out, args.reply_by):
+        print(path)
+    print(f"{len(built)} private reports in {out}. Send each to its provider and wait for replies before publishing.")
+    return 0
+
+
+def cmd_publish(args: argparse.Namespace) -> int:
+    out = publisher.publish(
+        Path(args.run_dir),
+        Path(args.root),
+        confirms=Path(args.confirms) if args.confirms else None,
+        questions_path=Path(args.questions) if args.questions else None,
+        replace=args.replace,
+    )
+    print(f"published {out}; index {Path(args.root) / 'index.json'}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="fermata-bench", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -182,10 +210,24 @@ def main(argv: list[str] | None = None) -> int:
     root = sub.add_parser("root", help="the anchor root of a run file: sha256 of its RFC 8785 form")
     root.add_argument("file")
     root.set_defaults(run=cmd_root)
+    reps = sub.add_parser("provider-reports", help="a private report per provider, before publishing (written under data/private/)")
+    reps.add_argument("--run", dest="run_dir", required=True, help="scored run folder, data/runs/<run_id>")
+    reps.add_argument("--questions", help="questions file (default: the one in the run's manifest)")
+    reps.add_argument("--keys", help="answer keys (default: data/private/keys.jsonl, or the mock fixtures for a mock run)")
+    reps.add_argument("--out", help="output folder under data/private/ (default: data/private/reports/<run_id>)")
+    reps.add_argument("--reply-by", help="the date replies are asked for, YYYY-MM-DD, shown in each report")
+    reps.set_defaults(run=cmd_provider_reports)
+    pub = sub.add_parser("publish", help="build the publication of an anchored run (data/published/<run_id>/)")
+    pub.add_argument("--run", dest="run_dir", required=True, help="anchored run folder, data/runs/<run_id>")
+    pub.add_argument("--root", default=str(paths.PUBLISHED), help="publication root (default: data/published; data/sample for the mock sample)")
+    pub.add_argument("--confirms", help="for a split-B run: the split-A run folder it confirms")
+    pub.add_argument("--questions", help="questions file (default: the one in the run's manifest)")
+    pub.add_argument("--replace", action="store_true", help="rebuild a publication that exists")
+    pub.set_defaults(run=cmd_publish)
     args = parser.parse_args(argv)
     try:
         return args.run(args)
-    except (sources.SourceError, builder.BuildError, freeze.FreezeError, pilot.PilotError, scoring.ScoreError, analysis.AnalysisError, runfile.RunFileError, FileExistsError) as error:
+    except (sources.SourceError, builder.BuildError, freeze.FreezeError, pilot.PilotError, scoring.ScoreError, analysis.AnalysisError, runfile.RunFileError, provider_reports.ReportError, publisher.PublishError, FileExistsError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
 
