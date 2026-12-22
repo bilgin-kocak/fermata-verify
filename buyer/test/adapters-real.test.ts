@@ -246,26 +246,6 @@ describe("Financial Datasets yield curve (c-855c3bfc)", () => {
   });
 });
 
-describe("Financial Datasets interest rates (c-f07da905)", () => {
-  const a = adapter("c-f07da905");
-
-  it("asks for the Fed's rates over the asked month", () => {
-    expect(a.prepare(FED_FUNDS).url).toBe(`${service("c-f07da905").url}?bank=FED&start_date=2023-06-01&end_date=2023-06-30`);
-  });
-
-  it("answers the mean midpoint over the month's rows it returned, and says so", () => {
-    const text = a.extract(response(fixture("c-f07da905")), FED_FUNDS);
-    expect(answerLine(text)).toBe("ANSWER: 2.575");
-    expect(text).toContain("target-range midpoint");
-    expect(text).toContain("mean of 10 daily rows 2023-06-21 to 2023-06-30");
-  });
-
-  it("ignores rows outside the month and abstains with none", () => {
-    const body = { interest_rates: [{ bank: "FED", rate: 9, date: "2023-07-01" }] };
-    expect(answerLine(a.extract(response(body), FED_FUNDS))).toBe("ANSWER: unknown");
-  });
-});
-
 describe("SqueezeOS FRED series (c-03cdf0a3)", () => {
   const a = adapter("c-03cdf0a3");
 
@@ -358,7 +338,8 @@ describe("the recorded 402 challenges (mainnet dry run)", () => {
   };
 
   it("has one for every shortlisted service, on its endpoint, in USDC on Arc mainnet, within the per-call cap", () => {
-    expect(Object.keys(recorded.services).sort()).toEqual(SERVICES.services.map((s) => s.id).sort());
+    // The dry run also quoted c-f07da905, which amendment 1 dropped afterwards.
+    expect(Object.keys(recorded.services).sort()).toEqual([...SERVICES.services.map((s) => s.id), "c-f07da905"].sort());
     for (const s of SERVICES.services) {
       const r = recorded.services[s.id];
       expect(r?.endpoint).toBe(s.url);

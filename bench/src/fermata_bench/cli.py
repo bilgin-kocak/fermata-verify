@@ -6,6 +6,7 @@
         --sec-agent-from-network-secret where a network secret sets the header
     uv run fermata-bench build --sources DIR
     uv run fermata-bench freeze
+    uv run fermata-bench amend --reason "..."
     uv run fermata-bench verify-freeze
     uv run fermata-bench score --run data/runs/<run_id> [--keys PATH --questions PATH]
 """
@@ -60,6 +61,13 @@ def cmd_freeze(_: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_amend(args: argparse.Namespace) -> int:
+    document = freeze.amend(args.reason)
+    latest = document["amendments"][-1]
+    print(f"amendment {len(document['amendments'])} at {latest['at']}: " + ", ".join(f["path"] for f in latest["files"]))
+    return 0
+
+
 def cmd_verify(_: argparse.Namespace) -> int:
     problems = freeze.verify()
     for problem in problems:
@@ -95,6 +103,9 @@ def main(argv: list[str] | None = None) -> int:
     build.add_argument("--sources", required=True, help="snapshot folder")
     build.set_defaults(run=cmd_build)
     sub.add_parser("freeze", help="write data/freeze.json").set_defaults(run=cmd_freeze)
+    amend = sub.add_parser("amend", help="record the frozen files that changed, with the reason")
+    amend.add_argument("--reason", required=True, help="why, as stated in docs/PROTOCOL.md")
+    amend.set_defaults(run=cmd_amend)
     sub.add_parser("verify-freeze", help="check the frozen files").set_defaults(run=cmd_verify)
     score = sub.add_parser("score", help="score a run's ledger with the checker")
     score.add_argument("--run", dest="run_dir", required=True, help="run folder, data/runs/<run_id>")

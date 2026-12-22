@@ -16,9 +16,10 @@ describe("config/services.yaml", () => {
   const config = loadServices(SERVICES);
   const candidates = new Map(parseCsvRecords(readFileSync(CANDIDATES, "utf8")).map((row) => [row.id, row]));
 
-  it("is the 9-service shortlist on Arc mainnet", () => {
+  it("is the shortlist on Arc mainnet: 9 services, less c-f07da905 (amendment 1)", () => {
     expect(config.network).toBe(NETWORKS.arc.caip2);
-    expect(config.services).toHaveLength(9);
+    expect(config.services).toHaveLength(8);
+    expect(config.services.map((s) => s.id)).not.toContain("c-f07da905");
   });
 
   it("matches the discovery record of every service it lists", () => {

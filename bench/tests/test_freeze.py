@@ -98,3 +98,28 @@ def test_the_committed_freeze_holds():
     assert fz.verify() == []
     document = json.loads(paths.FREEZE.read_text())
     assert document["seed_sha256"] == json.loads(paths.PROTOCOL_PARAMETERS.read_text())["seed_sha256"]
+
+
+@pytest.mark.skipif(not paths.FREEZE.exists(), reason="not frozen yet")
+def test_every_amendment_is_listed_in_the_protocol():
+    document = json.loads(paths.FREEZE.read_text())
+    protocol_md = (paths.REPO / "docs/PROTOCOL.md").read_text()
+    amendments = protocol_md.split("## Amendments", 1)[1]
+    for number, amendment in enumerate(document["amendments"], start=1):
+        assert f"{number}. **{amendment['at'][:10]}" in amendments, number
+        assert amendment["reason"].startswith(f"Amendment {number} (docs/PROTOCOL.md)"), number
+
+
+def test_the_amend_command_records_the_reason(monkeypatch, capsys):
+    from fermata_bench import cli
+
+    seen = []
+
+    def fake_amend(reason):
+        seen.append(reason)
+        return {"amendments": [{"at": "2026-12-23T00:00:00+00:00", "files": [{"path": "config/services.yaml"}]}]}
+
+    monkeypatch.setattr(cli.freeze, "amend", fake_amend)
+    assert cli.main(["amend", "--reason", "drop a service"]) == 0
+    assert seen == ["drop a service"]
+    assert "amendment 1 at 2026-12-23T00:00:00+00:00: config/services.yaml" in capsys.readouterr().out

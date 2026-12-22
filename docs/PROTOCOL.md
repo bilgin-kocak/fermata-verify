@@ -92,7 +92,8 @@ The split is stratified by family, and in `tenk_filing` by what is asked:
 
 ## Services
 
-The 9 services picked at the M1 checkpoint (`config/services.yaml`). **A service is scored only on
+The 9 services picked at the M1 checkpoint, less `c-f07da905`, which amendment 1 dropped
+(`config/services.yaml`). **A service is scored only on
 the families it declares there.**
 
 | id | Service | Kind | Families | Rail | Listed price (USD) |
@@ -104,7 +105,6 @@ the families it declares there.**
 | `c-61a74007` | SEC filings (Financial Datasets via Orthogonal) | data | `tenk_filing` | Gateway | 0.025 |
 | `c-8ed1ecc8` | US CPI (Financial Datasets via Orthogonal) | data | `cpi_12m` | Gateway | 0.025 |
 | `c-855c3bfc` | Treasury yield curve (Financial Datasets via Orthogonal) | data | `treasury_10y` | Gateway | 0.025 |
-| `c-f07da905` | Central-bank interest rates (Financial Datasets via Orthogonal) | data | `fed_funds` | Gateway | 0.025 |
 | `c-03cdf0a3` | FRED series (SqueezeOS) | data | `cpi_12m`, `mortgage_30y`, `treasury_10y`, `fed_funds` | vanilla | 0.001 |
 
 - **Answer services** receive the question text, followed by the FORMAT instruction in
@@ -216,8 +216,9 @@ not swapped without a new run.
 
 ## Budget
 
-At listed prices, split A is **516 calls for an estimated $16.30**: $12.00 of that is Exa answer at
-$0.10 a call. The split-B confirmation is at most 2 services × 40 questions × 2 repetitions. The
+At listed prices, split A is **504 calls for an estimated $16.00**: $12.00 of that is Exa answer at
+$0.10 a call. Before amendment 1 it was 516 calls for $16.30. The mainnet dry run of 2026-12-22
+quoted every service at its listed price, so $15.996 after the amendment. The split-B confirmation is at most 2 services × 40 questions × 2 repetitions. The
 exact total comes from the dry-run against the mainnet quotes, and it is approved in chat before
 the buyer wallet is funded. The run cap of $60 is enforced in code whatever the estimate.
 
@@ -252,4 +253,17 @@ the buyer wallet is funded. The run cap of $60 is enforced in code whatever the 
 ## Amendments
 
 A change after the freeze is recorded in `freeze.json` with the time, the reason and the old and
-new hashes of every file it touches, and listed here. None so far.
+new hashes of every file it touches, and listed here.
+
+1. **2026-12-22, before any paid call: `c-f07da905` is dropped.** Financial Datasets' central-bank
+   interest rates serve, for the Fed, the midpoint of the target range in daily rows. The
+   `fed_funds` questions ask for FRED `FEDFUNDS`, the monthly average effective rate, within ±0.005
+   points, and since 2019 the effective rate has sat a few basis points from the midpoint. Every
+   call would score `wrong` for what the endpoint serves, not for how well it serves it. This was
+   found from the provider's reference while writing the adapter (`docs/PORTING_NOTES.md` row 57)
+   and approved in chat at the M5 checkpoint. `fed_funds` is still asked of the three answer
+   services and SqueezeOS. Files: `config/services.yaml` and this one.
+
+   Kept as frozen, also approved there: SqueezeOS (`c-03cdf0a3`). Its endpoint documents only each
+   series' latest value, so its calls on split A's past dates are expected to answer `unknown`
+   (row 58). Its results are reported as they come.

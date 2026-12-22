@@ -1,7 +1,9 @@
 # The services Fermata Verify scores, and the question families each one claims to cover.
 #
 # Picked at the M1 checkpoint on 2026-12-22: the 9 services suggested in data/candidates.md,
-# approved in chat. `id` is the candidate id from data/candidates.csv; the listing facts below
+# approved in chat. Amendment 1 (docs/PROTOCOL.md) dropped c-f07da905, Financial Datasets'
+# central-bank interest rates, before any paid call: it serves the Fed's target-range midpoint, not
+# the effective rate the fed_funds questions ask for. `id` is the candidate id from data/candidates.csv; the listing facts below
 # (provider, method, url, rail, listed price) were copied from it and a test checks they still
 # match. Answer services take a natural-language question, so they claim every family. Data
 # services claim only the families their endpoint serves.
@@ -99,18 +101,6 @@ services:
     listed_price_usd: "0.025"
     docs: https://docs.financialdatasets.ai/
     families: [treasury_10y]
-
-  - id: c-f07da905
-    name: Central-bank interest rates (Financial Datasets via Orthogonal)
-    provider: Orthogonal
-    source: Financial Datasets
-    class: data
-    method: GET
-    url: https://np.orthogonal.com/financial-datasets/macro/interest-rates
-    rail: gateway
-    listed_price_usd: "0.025"
-    docs: https://docs.financialdatasets.ai/
-    families: [fed_funds]
 
   - id: c-03cdf0a3
     name: FRED series (SqueezeOS)

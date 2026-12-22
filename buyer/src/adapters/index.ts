@@ -12,7 +12,6 @@ import { aisaExaAnswer } from "./aisa-exa-answer.ts";
 import { fdFilings } from "./fd-filings.ts";
 import { fdIncomeStatements } from "./fd-income-statements.ts";
 import { fdInflation } from "./fd-inflation.ts";
-import { fdInterestRates } from "./fd-interest-rates.ts";
 import { fdYieldCurve } from "./fd-yield-curve.ts";
 import { orthogonalAirscale } from "./orthogonal-airscale.ts";
 import { orthogonalPerplexity } from "./orthogonal-perplexity.ts";
@@ -28,7 +27,6 @@ export const ADAPTERS: Readonly<Record<string, Factory>> = {
   "c-61a74007": (_p, s) => fdFilings(s),
   "c-8ed1ecc8": (_p, s) => fdInflation(s),
   "c-855c3bfc": (_p, s) => fdYieldCurve(s),
-  "c-f07da905": (_p, s) => fdInterestRates(s),
   "c-03cdf0a3": (_p, s) => squeezeosFred(s),
 };
 

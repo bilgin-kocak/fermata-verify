@@ -21,8 +21,8 @@ Stated up front, not hidden. They apply to every published score.
   [DISPUTES.md](DISPUTES.md)). They were written from each provider's published reference and
   tested against synthetic bodies in those shapes; a paid response may differ from its docs.
 - **A service is scored on what we asked of it.** The families each service is scored on were
-  picked at M1 from its listing. Two picks do not fit what the endpoint serves
-  ([PORTING_NOTES.md](PORTING_NOTES.md) rows 57 and 58): Financial Datasets' interest rates give the
-  Fed's target-range midpoint, not the effective rate the `fed_funds` questions ask for, and
-  SqueezeOS's FRED endpoint gives only each series' latest value, while the questions ask for past
-  dates. Their scores on those families say that, not how well they serve what they serve.
+  picked at M1 from its listing. SqueezeOS's FRED endpoint gives only each series' latest value,
+  while the questions ask for past dates ([PORTING_NOTES.md](PORTING_NOTES.md) row 58), so its
+  score says that, not how well it serves the latest value. A second pick that did not fit,
+  Financial Datasets' interest rates for `fed_funds` (row 57), was dropped before the run by
+  amendment 1 in [PROTOCOL.md](PROTOCOL.md).

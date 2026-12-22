@@ -103,5 +103,22 @@
       "private": false
     }
   ],
-  "amendments": []
+  "amendments": [
+    {
+      "at": "2026-12-22T14:19:54+00:00",
+      "reason": "Amendment 1 (docs/PROTOCOL.md): drop c-f07da905, Financial Datasets central-bank interest rates, before any paid call. It serves the Fed target-range midpoint, not the monthly average effective rate the fed_funds questions ask for. Approved in chat at the M5 checkpoint. SqueezeOS c-03cdf0a3 kept as frozen.",
+      "files": [
+        {
+          "path": "docs/PROTOCOL.md",
+          "old_sha256": "f41208a0459d1c064d0fbd0c51a8e0f78a8913334fac41322243d91941c2c0de",
+          "new_sha256": "850e6535d28b30d0bed1b18b9465b747d879d0d4f60c2d6f9a36da5077326c15"
+        },
+        {
+          "path": "config/services.yaml",
+          "old_sha256": "0c087db05fb4d82d88bba84bcec9bd40fb4545368ddce2e7346dd8f26ab3c0fd",
+          "new_sha256": "76278d80fb6f71f0d3010fff730d9131d25ac3eb584a4067a1dceed7216170c6"
+        }
+      ]
+    }
+  ]
 }
