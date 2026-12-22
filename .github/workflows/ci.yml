@@ -1,5 +1,6 @@
-# Runs the Python, TypeScript and Rust tests, and real TLSNotary proofs against local test sellers.
-# Uses no secrets and touches no network but package registries and the TLSNotary git dependency.
+# Runs the Python, TypeScript, Rust and Solidity tests, and real TLSNotary proofs against local test
+# sellers. Uses no secrets and touches no network but package registries, the TLSNotary git
+# dependency, the Arc Foundry release and the solc binary it fetches.
 name: CI
 
 on:
@@ -70,3 +71,37 @@ jobs:
       - run: pnpm --dir buyer exec vitest run test/prove.e2e.test.ts
         env:
           FERMATA_REQUIRE_E2E: "1"
+
+  contracts:
+    name: Solidity (contracts)
+    runs-on: ubuntu-latest
+    env:
+      ARC_FOUNDRY_TAG: v0.8.0-4
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Arc Foundry, never upstream Foundry: its README warns that foundry-toolchain tests against
+      # Ethereum's rules while reporting them as passing. The archive is checked against the
+      # SHA-256 file published with it.
+      - name: Install Arc Foundry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          archive="arc-foundry-${ARC_FOUNDRY_TAG}-x86_64-unknown-linux-gnu.tar.gz"
+          gh release download "$ARC_FOUNDRY_TAG" --repo circlefin/arc-foundry \
+            --pattern "$archive" --pattern "$archive.sha256" --dir "$RUNNER_TEMP"
+          (cd "$RUNNER_TEMP" && sha256sum -c "$archive.sha256")
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" forge
+          mkdir -p "$HOME/.local/bin"
+          mv "$RUNNER_TEMP/forge" "$HOME/.local/bin/arc-forge"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: arc-forge --version
+      - run: arc-forge build
+        working-directory: contracts
+      - run: arc-forge test -vv
+        working-directory: contracts
+      # The committed artifact, which the anchor tool deploys, is exactly this build's output.
+      - run: python3 scripts/artifact.py --check
+        working-directory: contracts

@@ -1,0 +1,68 @@
+{
+  "contract": "ScoreAnchor",
+  "source": "contracts/src/ScoreAnchor.sol",
+  "source_sha256": "484b5da81dc1fdd2429f8eeb756f303eb0575cca4b5c02feb9bdad055a4b15f2",
+  "compiler": {
+    "solc": "0.8.39+commit.ce47f2c8",
+    "evm_version": "osaka",
+    "optimizer_runs": 200
+  },
+  "abi": [
+    {
+      "type": "function",
+      "name": "anchor",
+      "inputs": [
+        {
+          "name": "root",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
+        {
+          "name": "uri",
+          "type": "string",
+          "internalType": "string"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "event",
+      "name": "Anchored",
+      "inputs": [
+        {
+          "name": "publisher",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "root",
+          "type": "bytes32",
+          "indexed": true,
+          "internalType": "bytes32"
+        },
+        {
+          "name": "uri",
+          "type": "string",
+          "indexed": false,
+          "internalType": "string"
+        },
+        {
+          "name": "timestamp",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "error",
+      "name": "EmptyRoot",
+      "inputs": []
+    }
+  ],
+  "bytecode": "0x6080604052348015600e575f5ffd5b5061018f8061001c5f395ff3fe608060405234801561000f575f5ffd5b5060043610610029575f3560e01c80631a8512ea1461002d575b5f5ffd5b61004061003b3660046100ab565b610042565b005b82610060576040516329e7276760e11b815260040160405180910390fd5b82336001600160a01b03167f53102cde77b0a0c50f5ffdae9955983ef17cff9e7a5ca374ef82fc0ccefc98f284844260405161009e93929190610122565b60405180910390a3505050565b5f5f5f604084860312156100bd575f5ffd5b83359250602084013567ffffffffffffffff8111156100da575f5ffd5b8401601f810186136100ea575f5ffd5b803567ffffffffffffffff811115610100575f5ffd5b866020828401011115610111575f5ffd5b939660209190910195509293505050565b60408152826040820152828460608301375f606084830101525f6060601f19601f860116830101905082602083015294935050505056fea26469706673582212208da6963a216a1bd362cd0d9f5e3f22c6864b35919fddacc2bc43f1d77c59a7aa64736f6c63430008270033",
+  "deployed_bytecode": "0x608060405234801561000f575f5ffd5b5060043610610029575f3560e01c80631a8512ea1461002d575b5f5ffd5b61004061003b3660046100ab565b610042565b005b82610060576040516329e7276760e11b815260040160405180910390fd5b82336001600160a01b03167f53102cde77b0a0c50f5ffdae9955983ef17cff9e7a5ca374ef82fc0ccefc98f284844260405161009e93929190610122565b60405180910390a3505050565b5f5f5f604084860312156100bd575f5ffd5b83359250602084013567ffffffffffffffff8111156100da575f5ffd5b8401601f810186136100ea575f5ffd5b803567ffffffffffffffff811115610100575f5ffd5b866020828401011115610111575f5ffd5b939660209190910195509293505050565b60408152826040820152828460608301375f606084830101525f6060601f19601f860116830101905082602083015294935050505056fea26469706673582212208da6963a216a1bd362cd0d9f5e3f22c6864b35919fddacc2bc43f1d77c59a7aa64736f6c63430008270033"
+}

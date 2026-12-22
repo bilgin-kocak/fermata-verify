@@ -1,0 +1,14 @@
+# Built and tested with Arc Foundry (arc-forge), never upstream Foundry: see README.md.
+[profile.default]
+src = "src"
+test = "test"
+out = "out"
+cache_path = "cache"
+libs = []
+# Pinned, so the committed artifact (artifacts/ScoreAnchor.json) can be rebuilt byte for byte.
+solc = "0.8.39"
+# Arc's baseline (docs.arc.io, EVM differences).
+evm_version = "osaka"
+optimizer = true
+optimizer_runs = 200
+fuzz = { runs = 512, seed = "0x2a" }
