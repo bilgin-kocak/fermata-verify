@@ -1,4 +1,7 @@
 import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
@@ -43,5 +46,36 @@ describe("the HTTP API", () => {
     for (const path of ["/data/../../package.json", "/data/%2e%2e/%2e%2e/package.json", "/data/testnet-m4-2", "/data/missing.json"]) {
       expect((await app.request(path)).status, path).toBe(404);
     }
+  });
+});
+
+describe("serving a built site", () => {
+  const site = mkdtempSync(join(tmpdir(), "fermata-site-"));
+  mkdirSync(join(site, "families"));
+  writeFileSync(join(site, "index.html"), "<!doctype html><p>home</p>");
+  writeFileSync(join(site, "families/fed_funds.html"), "<!doctype html><p>fed funds</p>");
+  const withSite = createApp(loadPublication(SAMPLE_ROOT), { site });
+
+  it("serves the site at / and its pages, and the API beside it", async () => {
+    const home = await withSite.request("/");
+    expect(home.headers.get("content-type")).toMatch(/text\/html/);
+    expect(await home.text()).toContain("home");
+    expect(await (await withSite.request("/families/fed_funds.html")).text()).toContain("fed funds");
+    expect(((await (await withSite.request("/v1")).json()) as { endpoints: string[] }).endpoints).toContain("/v1/recommend?family=&max_price_usd=&min_accuracy=");
+    expect((await withSite.request("/v1/tasks")).status).toBe(200);
+  });
+
+  it("serves nothing outside the site, and answers a missing page as JSON", async () => {
+    for (const path of ["/../package.json", "/%2e%2e/package.json", "/families/nope.html"]) {
+      const response = await withSite.request(path);
+      expect(response.status, path).toBe(404);
+      expect(response.headers.get("content-type"), path).toMatch(/application\/json/);
+    }
+  });
+
+  it("serves the notary's public key from the publication", async () => {
+    const response = await withSite.request("/data/notary.json");
+    expect(response.status).toBe(200);
+    expect(((await response.json()) as { notary_key: string }).notary_key).toMatch(/^0[23][0-9a-f]{64}$/);
   });
 });

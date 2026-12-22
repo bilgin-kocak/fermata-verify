@@ -130,6 +130,8 @@ export interface Index {
   readonly runs: readonly IndexEntry[];
   readonly scoring: string | null;
   readonly confirmation: string | null;
+  /** The notary's public key, at the publication root. */
+  readonly notary?: { readonly file: string; readonly sha256: string };
 }
 
 export interface Question {

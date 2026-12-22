@@ -200,7 +200,8 @@ export function scores(pub: Publication, query: { family?: string | undefined; s
   return { ...notice(pub), run: runRef(run), split, family: family ?? null, scores: cells };
 }
 
-function confirmationOf(pub: Publication, family: string, serviceId: string): { status: string; run_id: string | null } {
+/** Where a service stands in the published split-B confirmation of a family. */
+export function confirmationOf(pub: Publication, family: string, serviceId: string): { status: string; run_id: string | null } {
   const run = pub.index.confirmation ? pub.runs.get(pub.index.confirmation) : undefined;
   const entry = run?.confirmation?.[family] as { status?: string; pick?: string; runner_up?: string } | undefined;
   if (!run || !entry) return { status: "pending: no split-B run published yet", run_id: null };
