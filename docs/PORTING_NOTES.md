@@ -19,6 +19,9 @@ is recorded here.
 - The reference repos, cloned read-only next to this repo: harness-lab at `cf1c7da5`, fermata-stellar
   at `c5d99a52`.
 
+**Added in M1 (2026-12-22)**, from running discovery: the 14 Discovery searches (free) and unpaid
+402 probes of the 45 relevant listings. Rows 21 to 27.
+
 ## 1. Differences that change what we do
 
 | # | Topic | BUILD_PROMPT.md §3 says | Docs / SDK say | What we do |
@@ -43,6 +46,13 @@ is recorded here.
 | 18 | USDC decimals | (not stated) | Native USDC (the gas token) has **18** decimals. The ERC-20 interface at `0x3600…0000` has **6**. | All amounts use the ERC-20 interface and 6 decimals. Never mix in native balances. |
 | 19 | Arc Foundry | `arc-forge`, `arc-cast`, `arc-anvil` | Matches. There is no installer: download the release tarball from `github.com/circlefin/arc-foundry/releases` and rename `forge`, `cast` and `anvil` to the `arc-` names. | CI for `contracts/` (M7) installs it that way. |
 | 20 | Arc gas and RPC | (not stated) | `maxFeePerGas` must be at least 20 gwei. `eth_getLogs` is limited to 10,000 blocks (error `-32012`). The load-balanced primary RPC can return `-32014` near the head: retry after a short backoff. | Matters for anchoring (M7) and for any log reads. |
+| 21 | `GatewayClient.supports(url)` | "Read the 402 requirements (`supports(url)`)" | In 4.0.0 `GatewayClient` needs a private key to construct. `supports()` then always sends a plain `GET` with no body, reads only the v2 `PAYMENT-REQUIRED` header, and reports only Gateway options. Most of the relevant answer endpoints are `POST`, and 9 relevant listings are vanilla-only. | Discovery uses its own unpaid probe (`buyer/src/probe.ts`): the listing's own method, a body shaped from its input schema, v1 and v2 parsing, both rails. Gateway options are still recognised with the SDK's `supportsBatching`. No key is loaded anywhere in discovery. |
+| 22 | Response header size | (not stated) | Orthogonal's `anyapi` endpoints send a `PAYMENT-REQUIRED` header of about 15.3 KB. With its other headers that passes Node's default 16 KiB header limit, so `fetch` fails with `UND_ERR_HEADERS_OVERFLOW` before any payment. `curl` reads the same 402 fine. | `pnpm -C buyer discover` runs Node with `--max-http-header-size=65536`. **M3 needs the same flag**, since `GatewayClient.pay()` and our own pay flow both use `fetch`. |
+| 23 | Telling the rails apart | (not stated) | On Arc both rails use `scheme: "exact"`. Gateway options carry `extra.name: "GatewayWalletBatched"`, `extra.version` and `extra.verifyingContract`; vanilla ones carry the token's EIP-712 name (`"USDC"`). Some sellers write `verifyingContract` in lower case. | An option is `gateway` only if `supportsBatching` accepts it and its `verifyingContract` equals this network's GatewayWallet, compared case-insensitively. Any other batched option is `other`, never `vanilla`. |
+| 24 | Discovery and the User-Agent | "No key needed" | Matches: no key. Cloudflare in front of `api.circle.com` refuses Python's default `urllib` agent with 403 (error 1010). curl's agent and Node's `fetch` pass. | Send a generic agent, `x402-discovery-client/0.1` (override with `DISCOVERY_USER_AGENT`). It names neither the project nor its operator. |
+| 25 | Catalog contents | 13 queries plus `FINANCIAL_ANALYSIS` | On 2026-12-22 the 14 searches return 1,802 unique listings (by method and URL) from 11 providers. Orthogonal (943) and AIsa (612) are resellers in front of other APIs, such as Financial Datasets, Tavily and Perplexity. `query=10-k` matches nothing; `query=search` matches 1,437 listings. Provider categories include `DATA_ENRICHMENT`, `INFERENCE`, `MAPS_WEATHER` and `COMMUNICATION`, which the docs' enum leaves out. 1,515 listings give no input schema. Arc rails: 1,590 Gateway only, 210 vanilla only, 2 both. | Keep the provider and the underlying website (CSV `website`) apart when we score: two Orthogonal endpoints can be two different sources. |
+| 26 | Sellers that check the body first | (not stated) | Some sellers validate the request body before the payment check: BlockRun answers `400` to an empty `{}`. Some prices depend on the body: BlockRun's 402 asks $0.015772 for the first model in its enum, where the listing says $0.003 (its cheapest model). | Probes send a body built from the input schema's required fields. The M3 dry-run must quote each call with its real request body, never the listing price. |
+| 27 | Input schemas in the 402 | (not stated) | Orthogonal's v2 `PAYMENT-REQUIRED` puts the input schema in each `accepts[].outputSchema.input`, which the catalog leaves out. For `financial-datasets/financials/income-statements` the query parameters are `ticker`, `period` (required), `limit`, `cik` and `cursor`. | M2 adapters can take parameters from there or from the provider's `openapi_url`. Probes do not store the 402 beyond the payment options. |
 
 ## 2. Facts confirmed with no difference
 
@@ -115,7 +125,10 @@ is recorded here.
   `eip155:5042`, and those payments are onchain EIP-3009 transfers from the buyer's wallet, not
   Gateway. For those services the buyer needs `ExactEvmScheme` (through `CompositeEvmScheme`). Their
   spend then reconciles against the wallet's USDC balance and the Arc transfer logs, not the
-  Gateway balance. M1 counts how many shortlisted services fall on each rail.
+  Gateway balance. M1 count, over the 45 relevant listings: 36 Gateway only (18 answer, 18 data)
+  and 9 vanilla only (2 answer, 7 data: SqueezeOS, LoneStarOracle, anchor-x402). The only listing
+  for `mortgage_30y` is vanilla (SqueezeOS FRED). Shortlisting any vanilla service means M3 needs
+  both rails.
 - **B. What `transaction` from `pay()` is.** See row 12; resolve in M3.
 - **C. Our pay flow or `GatewayClient.pay()`.** Row 11 explains why M3 plans its own flow around
   `BatchEvmScheme`, keeping `GatewayClient` for `deposit`, `getBalances`, `supports` and the transfer
