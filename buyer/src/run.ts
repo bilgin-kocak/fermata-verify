@@ -3,6 +3,7 @@
  *
  *   node src/run.ts --dry-run [--split A] [--services ID,ID] [--questions PATH]
  *   node src/run.ts --run-id ID --prove [--split A] [--services ID,ID]       a benchmark run
+ *   node src/run.ts --run-id ID --prove --split B --plan PATH                 the split-B confirmation
  *   node src/run.ts --run-id ID --questions PATH [--services ID,ID]          a pilot run
  *   node src/run.ts --mocks URL --run-id ID [--questions PATH] [--mocks-ca PEM] [--mocks-tls13 URL]
  *     common: [--retry-unpaid] [--reps N] [--k N] [--poll-rounds N] [--poll-interval SECONDS]
@@ -26,6 +27,10 @@
  *   never the benchmark's. For checking adapters against live responses.
  * - mock: the mock sellers (`--mocks`), on Arc testnet only.
  *
+ * `--plan` (benchmark runs only) keeps the (service, family) cells of a confirmation plan that
+ * `fermata-bench analyze` wrote from the split-A analysis (`confirmation.ts`). Its split must be
+ * the run's, and the manifest records the plan's hash.
+ *
  * `--dry-run` loads no key and signs nothing: one unpaid request per service, then quotes. For
  * the shortlist it reads services.yaml's network (Arc mainnet) without FERMATA_ALLOW_MAINNET,
  * since nothing can be paid. It writes the quotes to data/dry-runs/ and the decoded 402
@@ -48,6 +53,7 @@ import { privateKeyToAccount } from "viem/accounts";
 
 import { realServices } from "./adapters/index.ts";
 import { type BuyerConfig, loadCaps, loadConfig } from "./config.ts";
+import { loadPlan, restrictToPlan } from "./confirmation.ts";
 import { freezeProblems } from "./freeze.ts";
 import { DATA_DIR, loadBuyerKey } from "./keys.ts";
 import { mockServices } from "./mock-adapters.ts";
@@ -85,6 +91,8 @@ interface Manifest {
   readonly network: string;
   /** The split a benchmark run scores (or one picked with --split), else null. */
   readonly split: string | null;
+  /** The confirmation plan a split-B run kept to (`--plan`), if any. */
+  readonly plan?: { readonly file: string; readonly sha256: string; readonly source_run_id: string };
   readonly services: readonly { readonly id: string; readonly endpoint: string; readonly rail: string; readonly families: readonly string[] }[];
   readonly questions_file: string;
   readonly questions_sha256: string;
@@ -241,6 +249,7 @@ async function main(argv: string[]): Promise<void> {
       "attest-bin": { type: "string" },
       split: { type: "string" },
       services: { type: "string" },
+      plan: { type: "string" },
     },
   });
   const protocol = loadProtocol();
@@ -263,6 +272,9 @@ async function main(argv: string[]): Promise<void> {
   if (kind === "mock" && values.services) throw new Error("--services picks shortlisted services; mock runs use the mock sellers");
   const shortlist: ServicesConfig | null = kind === "mock" ? null : loadServices(SERVICES_YAML);
   const only = values.services?.split(",").map((id) => id.trim()).filter((id) => id !== "");
+  if (values.plan && kind !== "benchmark") throw new Error("--plan is for benchmark runs (the split-B confirmation)");
+  if (values.plan && only) throw new Error("--plan names its own services; leave out --services");
+  const plan = values.plan ? loadPlan(resolve(values.plan)) : null;
   // Checks on the configuration come first. A dry run of the shortlist needs none: it signs
   // nothing, so it reads services.yaml's network without FERMATA_ALLOW_MAINNET.
   const config = values["dry-run"] && shortlist ? null : loadConfig();
@@ -274,9 +286,11 @@ async function main(argv: string[]): Promise<void> {
 
   const mocksCa = values["mocks-ca"] ? resolve(values["mocks-ca"]) : null;
   const tls13Url = values["mocks-tls13"]?.replace(/\/$/, "");
-  const services: RunService[] = shortlist ? realServices(protocol, shortlist, only) : mockServices(protocol, mocksUrl as string, MOCK_SELLERS, tls13Url);
+  const offered: RunService[] = shortlist ? realServices(protocol, shortlist, only) : mockServices(protocol, mocksUrl as string, MOCK_SELLERS, tls13Url);
+  const services = plan ? restrictToPlan(offered, plan) : offered;
   const questionsFile = resolve(values.questions ?? (kind === "mock" ? MOCK_QUESTIONS : BENCHMARK_QUESTIONS));
-  const split = values.split ?? (kind === "benchmark" ? "A" : null);
+  const split = values.split ?? plan?.split ?? (kind === "benchmark" ? "A" : null);
+  if (plan && split !== plan.split) throw new Error(`the plan is for split ${plan.split}, not ${split}`);
   if (kind === "benchmark") {
     if (!split || !(split in protocol.splits)) throw new Error(`--split must be one of ${Object.keys(protocol.splits).join(", ")}`);
     const problems = freezeProblems(REPO_DIR);
@@ -297,7 +311,7 @@ async function main(argv: string[]): Promise<void> {
     console.log(formatDryRun(report));
     if (shortlist) {
       const stamp = new Date().toISOString().replace(/:/g, "-");
-      const full = { kind, split, questions: questions.length, repetitions, ...report };
+      const full = { kind, split, ...(plan ? { plan: { sha256: plan.sha256, source_run_id: plan.source_run_id } } : {}), questions: questions.length, repetitions, ...report };
       const out = join(DRY_RUNS_DIR, `${stamp}.json`);
       const privateOut = join(PRIVATE_DRY_RUNS_DIR, `${stamp}.json`);
       writeJson(privateOut, full);
@@ -348,6 +362,7 @@ async function main(argv: string[]): Promise<void> {
     kind,
     network: config.network.caip2,
     split,
+    ...(plan ? { plan: { file: plan.path.startsWith(REPO_DIR) ? plan.path.slice(REPO_DIR.length + 1) : plan.path, sha256: plan.sha256, source_run_id: plan.source_run_id } } : {}),
     services: services.map((s) => ({ id: s.id, endpoint: s.endpoint, rail: s.rail, families: s.families })),
     questions_file: questionsFile.startsWith(dirname(DATA_DIR)) ? questionsFile.slice(dirname(DATA_DIR).length + 1) : questionsFile,
     questions_sha256: createHash("sha256").update(questionsText).digest("hex"),
