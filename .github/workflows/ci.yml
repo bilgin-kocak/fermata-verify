@@ -27,7 +27,7 @@ jobs:
       - run: uv run pytest
 
   typescript:
-    name: TypeScript (buyer, api, site)
+    name: TypeScript (buyer, api, site, example)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
