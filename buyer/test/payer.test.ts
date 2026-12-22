@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Budget } from "../src/budget.ts";
 import { mockServices } from "../src/mock-adapters.ts";
-import { chooseRequirement, payOnce, quote } from "../src/payer.ts";
+import { chooseRequirement, fetchSend, paidHeaders, payOnce, quote, type SendPaid } from "../src/payer.ts";
 import { type Harness, PROTOCOL, QUESTIONS, signerFor, startHarness, usd } from "./harness.ts";
 
 const noSleep = async () => {};
@@ -44,6 +44,29 @@ describe("payOnce against the mock sellers", () => {
     expect(harness.sent.filter((r) => r.paid)).toHaveLength(1);
     expect(JSON.parse(outcome.body!.toString()).answer).toMatch(/ANSWER: 1234.5$/);
     expect(budget.committed).toBe(1000n);
+  });
+
+  it("sends the same header set a proved call would: lowercase, with fetch's defaults", async () => {
+    const { answer } = services(harness);
+    const budget = new Budget(usd("0.10"), usd("1"));
+    const seen: Readonly<Record<string, string>>[] = [];
+    const sendPaid: SendPaid = async (request, headers, timeoutMs) => {
+      seen.push(headers);
+      return fetchSend(harness.fetch)(request, headers, timeoutMs);
+    };
+    const outcome = await payOnce(answer.adapter.prepare(question), harness.network, "gateway", signerFor(harness, budget), budget, { fetch: harness.fetch, sleep: noSleep, sendPaid });
+    expect(outcome.stage).toBe("sent");
+    // The adapter's own headers first (it sets accept), then the payment, then fetch's defaults.
+    expect(Object.keys(seen[0]!)).toEqual(["content-type", "accept", "payment-signature", "accept-language", "sec-fetch-mode", "user-agent", "accept-encoding"]);
+    expect(seen[0]!["accept-encoding"]).toBe("identity");
+    expect(paidHeaders({ "User-Agent": "adapter/1", Accept: "application/json" }, "sig")).toEqual({
+      "user-agent": "adapter/1",
+      accept: "application/json",
+      "payment-signature": "sig",
+      "accept-language": "*",
+      "sec-fetch-mode": "cors",
+      "accept-encoding": "identity",
+    });
   });
 
   it("refuses a price above the per-call cap without ever signing", async () => {

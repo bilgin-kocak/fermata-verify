@@ -40,8 +40,11 @@ function dataAdapter(url: string): Adapter {
   };
 }
 
-/** One RunService per mock seller at `baseUrl`, claiming every family. */
-export function mockServices(protocol: Protocol, baseUrl: string, names: readonly MockSellerName[]): RunService[] {
+/**
+ * One RunService per mock seller at `baseUrl`, claiming every family. With `tls13Url` (the same
+ * sellers on a TLS 1.3-only listener), also `mock-answer-tls13`: a seller TLSNotary cannot prove.
+ */
+export function mockServices(protocol: Protocol, baseUrl: string, names: readonly MockSellerName[], tls13Url?: string): RunService[] {
   const services: Record<MockSellerName, RunService> = {
     answer: { id: "mock-answer", endpoint: `${baseUrl}/answer`, rail: "gateway", families: FAMILIES, adapter: answerAdapter(protocol, `${baseUrl}/answer`) },
     data: { id: "mock-data", endpoint: `${baseUrl}/data`, rail: "gateway", families: FAMILIES, adapter: dataAdapter(`${baseUrl}/data`) },
@@ -60,5 +63,9 @@ export function mockServices(protocol: Protocol, baseUrl: string, names: readonl
       adapter: dataAdapter(`${baseUrl}/wrong-period`),
     },
   };
-  return names.map((name) => services[name]);
+  const out = names.map((name) => services[name]);
+  if (tls13Url) {
+    out.push({ id: "mock-answer-tls13", endpoint: `${tls13Url}/answer`, rail: "gateway", families: FAMILIES, adapter: answerAdapter(protocol, `${tls13Url}/answer`) });
+  }
+  return out;
 }

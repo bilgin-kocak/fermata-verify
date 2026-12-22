@@ -1,4 +1,5 @@
-# Runs the Python and TypeScript tests. Uses no secrets and touches no network but package registries.
+# Runs the Python, TypeScript and Rust tests, and real TLSNotary proofs against local test sellers.
+# Uses no secrets and touches no network but package registries and the TLSNotary git dependency.
 name: CI
 
 on:
@@ -39,3 +40,33 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
+
+  attest:
+    name: Rust (attest) and proofs end to end
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      # rust-toolchain.toml pins Rust 1.95.0, which rustup installs on first use.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: attest
+      - run: cargo fmt --check
+        working-directory: attest
+      - run: cargo build --release --locked
+        working-directory: attest
+      - run: cargo clippy --release --locked --all-targets -- -D warnings
+        working-directory: attest
+      # The ignored tests run real MPC-TLS sessions (node and openssl are on the runner).
+      - run: cargo test --release --locked -- --include-ignored --test-threads 1
+        working-directory: attest
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --dir buyer exec vitest run test/prove.e2e.test.ts
+        env:
+          FERMATA_REQUIRE_E2E: "1"

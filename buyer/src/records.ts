@@ -47,8 +47,10 @@ export interface CallRecord {
   settlement_tx: string | null;
   response_sha256: string | null;
   sampled: boolean;
+  /** SHA-256 of the TLSNotary presentation, when one was written (it stays private). */
   presentation_sha256: string | null;
-  prove_status: string | null;
+  /** For a sampled call: "proved" (verified offline), "unprovable" or "not_attempted". Null otherwise. */
+  prove_status: ProveStatus | null;
   verdict: string | null;
   parsed: unknown;
   answer_line: string | null;
@@ -58,6 +60,34 @@ export interface CallRecord {
   finished_at: string;
   /** Extra fields that are not in §4 but are needed to follow up the payment. */
   payment: PaymentDetail | null;
+  /** Extra: how the proof of a sampled call went, with the reason when it is not "proved". */
+  proof?: ProofDetail | null;
+}
+
+export type ProveStatus = "proved" | "unprovable" | "not_attempted";
+
+/** How far a prover attempt got (`attest/src/prove.rs`), or "unknown" when it gave no result. */
+export type ProvePhase = "setup" | "handshake" | "sent" | "unknown";
+
+export interface ProofDetail {
+  readonly status: ProveStatus;
+  /** Why it is not "proved". */
+  readonly reason: string | null;
+  readonly phase: ProvePhase | null;
+  /** Prover processes run; only setup failures are retried. */
+  readonly attempts: number;
+  /** The prover never sent the request, so it went out once with plain fetch, same header. */
+  readonly sent_without_prover: boolean;
+  readonly prove_ms: number | null;
+  /** Relative to the run's private directory. */
+  readonly presentation_file: string | null;
+  readonly presentation_sha256: string | null;
+  readonly presentation_bytes: number | null;
+  readonly notary_key: string | null;
+  /** MPC traffic between prover and notary, both ways. */
+  readonly mpc_bytes: number | null;
+  readonly len_sent: number | null;
+  readonly len_received: number | null;
 }
 
 export interface PaymentDetail {

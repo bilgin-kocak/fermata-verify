@@ -100,13 +100,13 @@ describe("runCalls", () => {
     expect(harness.sent.filter((r) => r.paid)).toHaveLength(48);
     expect(harness.gateway.settleCalls).toBe(48);
     expect(summary.signedAtomic).toBe(48n * 1000n);
-    // Field set of BUILD_PROMPT §4, plus n and payment.
+    // Field set of BUILD_PROMPT §4, plus n, payment and proof.
     expect(Object.keys(records[0]!).sort()).toEqual(
       [
         "run_id", "service_id", "endpoint", "question_id", "rep", "n", "scheme", "quoted_usd", "paid_usd", "http_status",
         "latency_s", "transaction", "transfer_id", "settlement_status", "settlement_tx", "response_sha256", "sampled",
         "presentation_sha256", "prove_status", "verdict", "parsed", "answer_line", "diagnostic", "error", "started_at",
-        "finished_at", "payment",
+        "finished_at", "payment", "proof",
       ].sort(),
     );
   });
@@ -132,6 +132,8 @@ describe("runCalls", () => {
       expect(record.n).toBe(planned?.n);
       expect(record.sampled).toBe(sampled(SEED, record.n, 4));
       expect(record.prove_status).toBe(record.sampled ? "not_attempted" : null);
+      // No prover configured: the reason says so (test/prove.e2e.test.ts runs one).
+      expect(record.proof?.reason ?? null).toBe(record.sampled ? "no prover configured for this run" : null);
     }
     expect(records.some((r) => r.sampled)).toBe(true);
     const order = runOrder(plan, SEED);
@@ -200,6 +202,8 @@ describe("runCalls", () => {
     expect(filled.paid_usd).toBe("0.001000");
     expect(filled.error).toMatch(/interrupted after the payment was signed and sent/);
     expect(filled.payment?.nonce).toBe(lost.payment?.nonce);
+    // A sampled call lost this way cannot be proved; an unsampled one has no proof status.
+    expect(filled.prove_status).toBe(filled.sampled ? "unprovable" : null);
   });
 
   it("refuses to resume a ledger written for a different plan", async () => {

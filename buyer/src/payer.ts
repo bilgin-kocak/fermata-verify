@@ -17,6 +17,9 @@
  *    requirement it is about to sign, and the SDK's own spend control is set to the per-call cap.
  * 4. The signed request is sent once. Whatever happens next (an error status, a timeout, a
  *    dropped connection), it is never resent: the call is recorded as it ended.
+ *
+ * The send itself is a `SendPaid` transport: `fetch` by default, the TLSNotary prover for a
+ * sampled call (`prover.ts`). A transport gets the signed header and sends it at most once.
  */
 
 import { createHash } from "node:crypto";
@@ -57,6 +60,78 @@ export interface PayerDeps {
    * nothing is sent.
    */
   readonly onSigned?: (signed: SignedPayment) => void;
+  /** Sends the signed request (once). Defaults to `fetchSend(fetch)`. */
+  readonly sendPaid?: SendPaid;
+}
+
+/** What the one send of a signed request produced. */
+export type PaidSend =
+  | {
+      readonly kind: "response";
+      readonly status: number;
+      /** A response header by (case-insensitive) name. */
+      readonly header: (name: string) => string | null;
+      readonly body: Buffer | null;
+      readonly bodyError: string | null;
+      readonly latencyS: number;
+    }
+  | { readonly kind: "failed"; readonly error: string; readonly latencyS: number | null };
+
+/**
+ * The defaults Node's fetch adds to every request, with `accept-encoding: identity` in place of
+ * compression, which the prover must ask for so the body in the transcript is readable.
+ */
+const PAID_DEFAULT_HEADERS: Readonly<Record<string, string>> = {
+  accept: "*/*",
+  "accept-language": "*",
+  "sec-fetch-mode": "cors",
+  "user-agent": "node",
+  "accept-encoding": "identity",
+};
+
+/**
+ * The headers of a paid request, the same whether it goes through the prover or not, so a seller
+ * cannot pick out the sampled calls by their HTTP headers: lowercase names, the request's own
+ * headers, the payment header, then fetch's defaults where the request set none. The TLS layer
+ * still differs (docs/PORTING_NOTES.md row 52).
+ */
+export function paidHeaders(request: Readonly<Record<string, string>>, paymentHeader: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [name, value] of Object.entries(request)) out[name.toLowerCase()] = value;
+  out["payment-signature"] = paymentHeader;
+  for (const [name, value] of Object.entries(PAID_DEFAULT_HEADERS)) out[name] ??= value;
+  return out;
+}
+
+/** Sends `headers` (the request's own plus the signed payment header) once, never again. */
+export type SendPaid = (request: HttpRequest, headers: Readonly<Record<string, string>>, timeoutMs: number) => Promise<PaidSend>;
+
+/** The default transport: one `fetch`. */
+export function fetchSend(fetchFn: typeof fetch, now: () => number = () => performance.now()): SendPaid {
+  return async (request, headers, timeoutMs) => {
+    const sentAt = now();
+    let response: Response;
+    try {
+      response = await fetchFn(request.url, requestInit(request, headers, timeoutMs));
+    } catch (error) {
+      return { kind: "failed", error: describeError(error), latencyS: (now() - sentAt) / 1000 };
+    }
+    let body: Buffer | null = null;
+    let bodyError: string | null = null;
+    try {
+      body = Buffer.from(await response.arrayBuffer());
+    } catch (error) {
+      bodyError = describeError(error);
+    }
+    return {
+      kind: "response",
+      status: response.status,
+      header: (name) => response.headers.get(name),
+      body,
+      bodyError,
+      latencyS: (now() - sentAt) / 1000,
+    };
+  };
 }
 
 export interface SignedPayment {
@@ -380,30 +455,21 @@ export async function payOnce(
   }
 
   // From here on the payment exists. One send, never a second.
-  const sentAt = now();
-  let response: Response;
-  try {
-    response = await deps.fetch(
-      request.url,
-      requestInit(request, { ...request.headers, "PAYMENT-SIGNATURE": header }, deps.paidTimeoutMs ?? DEFAULT_PAID_TIMEOUT_MS),
-    );
-  } catch (error) {
+  const send = deps.sendPaid ?? fetchSend(deps.fetch, now);
+  const sent = await send(request, paidHeaders(request.headers, header), deps.paidTimeoutMs ?? DEFAULT_PAID_TIMEOUT_MS);
+  if (sent.kind === "failed") {
     return finish({
       ...signed,
       stage: "sent",
       paidAtomic: priceAtomic,
-      latencyS: (now() - sentAt) / 1000,
-      error: `paid request failed after signing; not retried: ${describeError(error)}`,
+      latencyS: sent.latencyS,
+      error: `paid request failed after signing; not retried: ${sent.error}`,
     });
   }
-  let body: Buffer | null = null;
-  let bodyError: string | null = null;
-  try {
-    body = Buffer.from(await response.arrayBuffer());
-  } catch (error) {
-    bodyError = `response body failed after payment; not retried: ${describeError(error)}`;
-  }
-  const latencyS = (now() - sentAt) / 1000;
+  const response = { status: sent.status, ok: sent.status >= 200 && sent.status < 300, header: sent.header };
+  const body = sent.body;
+  const bodyError = sent.bodyError === null ? null : `response body failed after payment; not retried: ${sent.bodyError}`;
+  const latencyS = sent.latencyS;
 
   interface SellerReport {
     readonly success?: boolean | undefined;
@@ -411,7 +477,7 @@ export async function payOnce(
     readonly errorReason?: string | undefined;
   }
   let paymentResponse: SellerReport | null = null;
-  const responseHeader = response.headers.get("payment-response");
+  const responseHeader = response.header("payment-response");
   if (responseHeader) {
     try {
       paymentResponse = decodePaymentResponseHeader(responseHeader) as unknown as SellerReport;
@@ -441,7 +507,7 @@ export async function payOnce(
     httpStatus: response.status,
     latencyS,
     body,
-    contentType: response.headers.get("content-type"),
+    contentType: response.header("content-type"),
     transaction: paymentResponse?.transaction ? String(paymentResponse.transaction) : null,
     paymentResponse,
     error,

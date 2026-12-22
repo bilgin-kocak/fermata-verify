@@ -3,6 +3,8 @@
  *
  *   node src/run.ts --mocks URL --run-id ID [--questions PATH] [--dry-run] [--retry-unpaid]
  *                   [--reps N] [--k N] [--poll-rounds N] [--poll-interval SECONDS] [--no-poll]
+ *                   [--mocks-ca PEM] [--mocks-tls13 URL]
+ *                   [--prove [--notary HOST:PORT] [--attest-bin PATH]]
  *   node src/run.ts poll --run-id ID [--poll-rounds N] [--poll-interval SECONDS]
  *   node src/run.ts reconcile --run-id ID
  *
@@ -15,12 +17,18 @@
  *
  * `--dry-run` loads no key and signs nothing: one unpaid request per service, then quotes.
  *
+ * `--prove` sends every sampled call through the TLSNotary prover (`attest/`, `prover.ts`): our
+ * notary must be running at `--notary`, and its public key is read from data/notary.json, where
+ * it is published. `--mocks-ca` trusts the mocks' test CA, in this process and in the prover.
+ *
  * M3 runs only the mock sellers, on Arc testnet. Real services get their adapters in M5.
  */
 
 import { createHash, randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { connect } from "node:net";
 import { dirname, join, resolve } from "node:path";
+import { getCACertificates, setDefaultCACertificates } from "node:tls";
 import { parseArgs } from "node:util";
 
 import { privateKeyToAccount } from "viem/accounts";
@@ -31,6 +39,7 @@ import { mockServices } from "./mock-adapters.ts";
 import { MOCK_SELLERS } from "./mock-sellers.ts";
 import { atomicToUsd, usdToAtomic } from "./money.ts";
 import { createPaymentSigner } from "./payer.ts";
+import { checkProver, DEFAULT_PROVER, type ProverConfig, spawnExec } from "./prover.ts";
 import { dryRun, formatDryRun, nextRunManifest, reconcile } from "./reconcile.ts";
 import { loadProtocol, type Question, readJsonl } from "./records.ts";
 import { runCalls, runPaths, type RunService } from "./runner.ts";
@@ -38,6 +47,10 @@ import { commitment, parseSeedHex } from "./seed.ts";
 import { type Balances, pollSettlements, readBalances, type SettlementDeps } from "./settlement.ts";
 
 const MOCK_QUESTIONS = new URL("../fixtures/mock/questions.jsonl", import.meta.url).pathname;
+const REPO_DIR = dirname(DATA_DIR);
+const DEFAULT_ATTEST_BIN = join(REPO_DIR, "attest", "target", "release", "fermata-attest");
+/** Where our notary's public key is published. */
+const NOTARY_JSON = join(DATA_DIR, "notary.json");
 const RUN_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 
 interface Manifest {
@@ -54,6 +67,8 @@ interface Manifest {
   readonly max_total_usd: string;
   readonly seed_sha256: string;
   readonly buyer: string;
+  /** How sampled calls are proved, or null when they are not. */
+  readonly prover: { readonly notary_key: string; readonly notary: string; readonly attest: string; readonly max_sent: number; readonly max_recv: number } | null;
   readonly created_at: string;
   readonly balances_before: SerializedBalances;
 }
@@ -101,6 +116,26 @@ function int(value: string | undefined, name: string, fallback: number): number 
   const n = Number(value);
   if (!Number.isInteger(n) || n < 1) throw new Error(`--${name} must be a positive integer`);
   return n;
+}
+
+/** Resolves once a TCP connection to host:port opens (then closes it). */
+function tcpCheck(hostPort: string): Promise<void> {
+  const i = hostPort.lastIndexOf(":");
+  return new Promise((ok, fail) => {
+    const socket = connect({ host: hostPort.slice(0, i), port: Number(hostPort.slice(i + 1)) });
+    socket.setTimeout(3000, () => socket.destroy(new Error("timed out")));
+    socket.once("connect", () => {
+      socket.end();
+      ok();
+    });
+    socket.once("error", fail);
+  });
+}
+
+/** `localhost:PORT=127.0.0.1:PORT` for a mock base URL on localhost, so the prover dials IPv4 as the mocks listen. */
+function localPin(url: string): string[] {
+  const u = new URL(url);
+  return u.hostname === "localhost" && u.port ? [`localhost:${u.port}=127.0.0.1:${u.port}`] : [];
 }
 
 function settlementDeps(config: BuyerConfig): SettlementDeps {
@@ -154,6 +189,11 @@ async function main(argv: string[]): Promise<void> {
       "poll-rounds": { type: "string" },
       "poll-interval": { type: "string" },
       "no-poll": { type: "boolean", default: false },
+      "mocks-ca": { type: "string" },
+      "mocks-tls13": { type: "string" },
+      prove: { type: "boolean", default: false },
+      notary: { type: "string", default: "127.0.0.1:7047" },
+      "attest-bin": { type: "string" },
     },
   });
   const config = loadConfig();
@@ -163,11 +203,18 @@ async function main(argv: string[]): Promise<void> {
   const pollInterval = int(values["poll-interval"], "poll-interval", 10);
 
   if (!values.mocks && command === "run") {
-    throw new Error("M3 runs the mock sellers only: pass --mocks URL (real-service adapters come in M5)");
+    throw new Error("until M5 the runner pays the mock sellers only: pass --mocks URL (real-service adapters come in M5)");
   }
   if (values.mocks && config.network.mainnet) throw new Error("mock runs are for Arc testnet only");
 
-  const services: RunService[] = values.mocks ? mockServices(protocol, values.mocks.replace(/\/$/, ""), MOCK_SELLERS) : [];
+  const mocksCa = values["mocks-ca"] ? resolve(values["mocks-ca"]) : null;
+  if (mocksCa) {
+    // The mocks' test CA, for this process's fetch. Only ever for mock runs (testnet, above).
+    setDefaultCACertificates([...getCACertificates("default"), readFileSync(mocksCa, "utf8")]);
+  }
+  const mocksUrl = values.mocks?.replace(/\/$/, "");
+  const tls13Url = values["mocks-tls13"]?.replace(/\/$/, "");
+  const services: RunService[] = mocksUrl ? mockServices(protocol, mocksUrl, MOCK_SELLERS, tls13Url) : [];
   const questionsFile = resolve(values.questions ?? MOCK_QUESTIONS);
   const repetitions = int(values.reps, "reps", protocol.repetitions);
   const k = int(values.k, "k", protocol.sampling.k);
@@ -192,6 +239,24 @@ async function main(argv: string[]): Promise<void> {
     return;
   }
 
+  let prover: ProverConfig | null = null;
+  if (values.prove) {
+    if (!existsSync(NOTARY_JSON)) throw new Error(`--prove needs the published notary key in ${NOTARY_JSON}`);
+    const published = JSON.parse(readFileSync(NOTARY_JSON, "utf8")) as { notary_key: string };
+    prover = {
+      ...DEFAULT_PROVER,
+      bin: resolve(values["attest-bin"] ?? process.env.FERMATA_ATTEST_BIN ?? DEFAULT_ATTEST_BIN),
+      notary: values.notary,
+      notaryKey: published.notary_key,
+      ca: mocksCa ? [mocksCa] : [],
+      // Real sellers chain to Mozilla's roots; mock sellers only to their test CA.
+      mozillaRoots: !mocksUrl,
+      resolve: [mocksUrl, tls13Url].filter((u): u is string => u !== undefined).flatMap(localPin),
+    };
+    const version = await checkProver(prover, spawnExec, tcpCheck);
+    console.log(`proving sampled calls with ${version} through the notary at ${prover.notary} (key ${prover.notaryKey})`);
+  }
+
   const questionsText = readFileSync(questionsFile, "utf8");
   const questions = readJsonl<Question>(questionsFile);
   const seed = mockSeed(paths.privateDir);
@@ -211,6 +276,9 @@ async function main(argv: string[]): Promise<void> {
     max_total_usd: atomicToUsd(config.maxTotalAtomic),
     seed_sha256: commitment(seed),
     buyer: account.address,
+    prover: prover
+      ? { notary_key: prover.notaryKey, notary: prover.notary, attest: "fermata-attest (attest/), TLSNotary rev 47aee45b53e06648c1b2ad3689b367b8c923fdec", max_sent: prover.maxSent, max_recv: prover.maxRecv }
+      : null,
   };
   if (existsSync(manifestPath)) {
     const existing = JSON.parse(readFileSync(manifestPath, "utf8")) as Manifest;
@@ -248,6 +316,7 @@ async function main(argv: string[]): Promise<void> {
     payer: { fetch, attempts: protocol.pre_payment_attempts },
     paths,
     retryUnpaid: values["retry-unpaid"],
+    prover: prover ? { config: prover } : null,
     stop: stop.signal,
     log: (line) => console.log(line),
   });

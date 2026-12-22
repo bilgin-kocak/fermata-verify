@@ -10,6 +10,10 @@
   an appended amendment. `uv run fermata-bench verify-freeze` checks it, and CI checks the public
   files.
 
+- `notary.json` (M4): the public key of the TLSNotary notary we run. A presentation counts as
+  proved only if it is signed by this key and verifies offline (`fermata-attest verify
+  --offline --notary-key <key>`). The private key is `private/notary.key` on the notary's machine.
+
 - `runs/`: ledgers and call records of runs in progress, one JSON line per call. They hold hashes
   of response bodies, never the bodies themselves.
 - `published/<run_id>/`: what a published run contains (M8).

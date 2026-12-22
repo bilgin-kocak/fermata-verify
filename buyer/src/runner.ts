@@ -10,6 +10,9 @@
  * - The caps live in the Budget, which starts from what the ledger says this run already signed.
  * - Response bodies and reply text are private (data/private/runs/<run_id>/); the ledger holds
  *   the body's SHA-256. Verdict fields stay null: the Python checker fills them.
+ * - A sampled call is sent through the TLSNotary prover when `prover` is set (`prover.ts`), one
+ *   proof at a time across the run. Its presentation stays private too; the ledger holds its
+ *   SHA-256 and `prove_status`.
  */
 
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -20,9 +23,10 @@ import { Budget } from "./budget.ts";
 import type { Family } from "./classify.ts";
 import { atomicToUsd, usdToAtomic } from "./money.ts";
 import type { ArcNetwork } from "./networks.ts";
-import { type CallOutcome, type HttpRequest, type PayerDeps, type PaymentSigner, payOnce, sha256Hex } from "./payer.ts";
+import { type CallOutcome, fetchSend, type HttpRequest, type PayerDeps, type PaymentSigner, payOnce, sha256Hex } from "./payer.ts";
 import { type PlannedCall, planCalls, runOrder, tripleKey } from "./plan.ts";
-import { appendJsonl, type CallRecord, type Question, readJsonl, type Scheme } from "./records.ts";
+import { createProvingSend, type Exec, type ProverConfig, spawnExec } from "./prover.ts";
+import { appendJsonl, type CallRecord, type ProofDetail, type Question, readJsonl, type Scheme } from "./records.ts";
 
 export interface RunService {
   readonly id: string;
@@ -35,7 +39,7 @@ export interface RunService {
 export interface RunPaths {
   /** data/runs/<run_id>/calls.jsonl */
   readonly ledger: string;
-  /** data/private/runs/<run_id>/: inflight.jsonl, replies.jsonl, bodies/ */
+  /** data/private/runs/<run_id>/: inflight.jsonl, replies.jsonl, bodies/, presentations/ */
   readonly privateDir: string;
 }
 
@@ -58,6 +62,8 @@ export interface RunOptions {
   readonly payer: Omit<PayerDeps, "onSigned">;
   readonly paths: RunPaths;
   readonly retryUnpaid?: boolean;
+  /** Prove sampled calls with TLSNotary. Without it, sampled calls are `not_attempted`. */
+  readonly prover?: { readonly config: ProverConfig; readonly exec?: Exec } | null;
   /** Stop starting calls when this aborts; calls in flight finish and are recorded. */
   readonly stop?: AbortSignal;
   readonly log?: (line: string) => void;
@@ -134,12 +140,32 @@ function limiter(size: number): <T>(task: () => Promise<T>) => Promise<T> {
   };
 }
 
+/** A sampled call that never reached the prover. */
+function notAttempted(reason: string): ProofDetail {
+  return {
+    status: "not_attempted",
+    reason,
+    phase: null,
+    attempts: 0,
+    sent_without_prover: false,
+    prove_ms: null,
+    presentation_file: null,
+    presentation_sha256: null,
+    presentation_bytes: null,
+    notary_key: null,
+    mpc_bytes: null,
+    len_sent: null,
+    len_received: null,
+  };
+}
+
 function toRecord(
   options: RunOptions,
   call: PlannedCall,
   service: RunService,
   outcome: CallOutcome,
   reply: { readonly text: string | null; readonly error: string | null },
+  proof: ProofDetail | null,
 ): CallRecord {
   let error = outcome.error;
   if (!error && reply.error) error = `extract failed: ${reply.error}`;
@@ -161,8 +187,8 @@ function toRecord(
     settlement_tx: null,
     response_sha256: outcome.body ? sha256Hex(outcome.body) : null,
     sampled: call.sampled,
-    presentation_sha256: null,
-    prove_status: call.sampled ? "not_attempted" : null,
+    presentation_sha256: proof?.presentation_sha256 ?? null,
+    prove_status: proof?.status ?? null,
     verdict: null,
     parsed: null,
     answer_line: null,
@@ -181,6 +207,7 @@ function toRecord(
       payment_response: outcome.paymentResponse,
       pre_payment_attempts: outcome.preAttempts,
     },
+    proof,
   };
 }
 
@@ -204,7 +231,7 @@ function interruptedRecord(entry: InflightEntry, sampledFlag: boolean, now: stri
     response_sha256: null,
     sampled: sampledFlag,
     presentation_sha256: null,
-    prove_status: sampledFlag ? "not_attempted" : null,
+    prove_status: sampledFlag ? "unprovable" : null,
     verdict: null,
     parsed: null,
     answer_line: null,
@@ -223,6 +250,7 @@ function interruptedRecord(entry: InflightEntry, sampledFlag: boolean, now: stri
       payment_response: null,
       pre_payment_attempts: 0,
     },
+    proof: sampledFlag ? { ...notAttempted("interrupted after the payment was signed and sent; outcome unknown"), status: "unprovable", phase: "unknown" } : null,
   };
 }
 
@@ -278,6 +306,9 @@ export async function runCalls(options: RunOptions): Promise<RunSummary> {
   let made = 0;
 
   const limits = new Map(options.services.map((service) => [service.id, limiter(options.maxConcurrent)]));
+  // MPC-TLS is CPU-bound and a session past setup is never retried, so proofs run one at a time.
+  const proveLimit = limiter(1);
+  const presentationsDir = join(options.paths.privateDir, "presentations");
 
   const runOne = async (call: PlannedCall): Promise<void> => {
     const service = services.get(call.serviceId);
@@ -293,13 +324,22 @@ export async function runCalls(options: RunOptions): Promise<RunSummary> {
         payTo: null, payer: null, nonce: null, batchingVersion: null, preAttempts: 0,
         error: `adapter could not prepare the request: ${(error as Error).message}`, startedAt: now, finishedAt: now,
       };
-      appendJsonl(options.paths.ledger, toRecord(options, call, service, outcome, { text: null, error: null }));
+      const proof = call.sampled ? notAttempted("no paid request: the adapter could not prepare it") : null;
+      appendJsonl(options.paths.ledger, toRecord(options, call, service, outcome, { text: null, error: null }, proof));
       byStage.unpaid_failed = (byStage.unpaid_failed ?? 0) + 1;
       made++;
       return;
     }
+    const proving =
+      call.sampled && options.prover
+        ? createProvingSend(options.prover.config, { dir: presentationsDir, n: call.n }, {
+            exec: options.prover.exec ?? spawnExec,
+            fallback: options.payer.sendPaid ?? fetchSend(options.payer.fetch, options.payer.now),
+          })
+        : null;
     const outcome = await payOnce(request, options.network, service.rail, signer, budget, {
       ...options.payer,
+      ...(proving ? { sendPaid: (r: HttpRequest, h: Readonly<Record<string, string>>, t: number) => proveLimit(() => proving.send(r, h, t)) } : {}),
       onSigned: (signed) =>
         appendJsonl(inflightPath, {
           run_id: options.runId,
@@ -342,7 +382,13 @@ export async function runCalls(options: RunOptions): Promise<RunSummary> {
       reply: reply.text,
       extract_error: reply.error,
     } satisfies ReplyEntry);
-    const record = toRecord(options, call, service, outcome, reply);
+    let proof: ProofDetail | null = null;
+    if (call.sampled) {
+      if (outcome.stage !== "sent") proof = notAttempted(`no paid request to prove (${outcome.stage})`);
+      else if (!proving) proof = notAttempted("no prover configured for this run");
+      else proof = proving.detail();
+    }
+    const record = toRecord(options, call, service, outcome, reply, proof);
     appendJsonl(options.paths.ledger, record);
     latest.set(tripleKey(service.id, call.question.id, call.rep), record);
     byStage[outcome.stage] = (byStage[outcome.stage] ?? 0) + 1;
@@ -350,7 +396,9 @@ export async function runCalls(options: RunOptions): Promise<RunSummary> {
     log(
       `#${call.n} ${service.id} ${call.question.id} rep ${call.rep}: ${outcome.stage}` +
         (outcome.httpStatus !== null ? ` HTTP ${outcome.httpStatus}` : "") +
-        ` paid $${record.paid_usd}${record.error ? ` (${record.error})` : ""}`,
+        ` paid $${record.paid_usd}` +
+        (proof ? ` proof ${proof.status}${proof.reason ? ` (${proof.reason})` : ""}` : "") +
+        (record.error ? ` (${record.error})` : ""),
     );
   };
 

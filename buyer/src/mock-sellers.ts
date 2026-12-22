@@ -13,9 +13,17 @@
  *
  * Point `facilitatorUrl` at https://gateway-api-testnet.circle.com for Arc testnet, or at a local
  * stand-in for offline tests. Only testnet networks are allowed here.
+ *
+ * `listen` serves plain HTTP, or HTTPS with a test certificate (`attest/scripts/gen-test-ca.sh`)
+ * so the TLSNotary prover can prove calls to the mocks (M4). `minVersion: "TLSv1.3"` makes a
+ * seller this TLSNotary build (TLS 1.2 only) cannot speak to, for the unprovable path.
  */
 
+import { readFileSync } from "node:fs";
 import type { Server } from "node:http";
+import { createServer as createHttpsServer } from "node:https";
+import { join } from "node:path";
+import type { SecureVersion } from "node:tls";
 
 import { createGatewayMiddleware } from "@circle-fin/x402-batching/server";
 import express from "express";
@@ -103,17 +111,40 @@ export function createMockSellerApp(config: MockSellerConfig): express.Express {
   return app;
 }
 
-/** Listen on a local port (0 picks one); resolves with the server and its base URL. */
-export function listen(app: express.Express, port = 0, host = "127.0.0.1"): Promise<{ server: Server; url: string }> {
+export interface MockTls {
+  /** Directory with server.pem and server-key.pem (from gen-test-ca.sh). */
+  readonly dir: string;
+  /** The name the certificate is for; the base URL uses it. Default localhost. */
+  readonly hostname?: string;
+  readonly minVersion?: SecureVersion;
+}
+
+/**
+ * Listen on a local port (0 picks one); resolves with the server and its base URL. With `tls`,
+ * HTTPS on `host`, with a base URL that names the certificate's host.
+ */
+export function listen(app: express.Express, port = 0, host = "127.0.0.1", tls?: MockTls): Promise<{ server: Server; url: string }> {
   return new Promise((resolve, reject) => {
-    const server = app.listen(port, host, () => {
+    const server: Server = tls
+      ? createHttpsServer(
+          {
+            key: readFileSync(join(tls.dir, "server-key.pem")),
+            cert: readFileSync(join(tls.dir, "server.pem")),
+            minVersion: tls.minVersion ?? "TLSv1.2",
+          },
+          app,
+        )
+      : (app.listen(port, host) as Server);
+    const ready = () => {
       const address = server.address();
       if (address === null || typeof address === "string") {
         reject(new Error("no address"));
         return;
       }
-      resolve({ server, url: `http://${host}:${address.port}` });
-    });
+      resolve({ server, url: tls ? `https://${tls.hostname ?? "localhost"}:${address.port}` : `http://${host}:${address.port}` });
+    };
     server.on("error", reject);
+    if (tls) server.listen(port, host, ready);
+    else server.once("listening", ready);
   });
 }
