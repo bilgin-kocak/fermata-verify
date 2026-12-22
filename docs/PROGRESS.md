@@ -246,3 +246,70 @@ testnet facilitator.
   by a proxy, so M5 must prove from a machine that reaches sellers directly (row 54). M5 also has
   to check each real seller's TLS version, and how many sellers this build cannot prove (row 48).
 - Testnet only. No mainnet use and nothing published.
+
+## M5: Real adapters and the mainnet dry run (2026-12-22), at its funding checkpoint
+
+- **Adapters** (`buyer/src/adapters/`), one file per shortlisted service. Each is written from the
+  service's listing, its provider's published API reference and its 402 challenge; each file's
+  header names its sources, and PORTING_NOTES rows 55 to 62 record what differs.
+  - **Answer services** (Perplexity via Orthogonal, Exa answer via AIsa, Airscale via Orthogonal):
+    - the question and the FORMAT instruction go in the one field the API documents (`prompt` or
+      `query`), with every provider option at its default;
+    - the reply is the service's own text. A soft timeout or `found: false` is a failed reply with
+      its reason.
+  - **Data services.** Each picks the asked period out of the response, or answers
+    `ANSWER: unknown` if it is not there, and writes a line saying which row it read:
+    - Financial Datasets income statements: `revenue`, or `net_income` for net income attributable
+      to shareholders, in USD millions, from the original 10-K for the period end (±7 days);
+    - filings: the filing date or accession number of the earliest 10-K for the period;
+    - CPI: `change_12m_pct` of `cpi_all_nsa`;
+    - yield curve: `10_year`;
+    - interest rates: the mean target-range midpoint over the month (row 57);
+    - SqueezeOS FRED: the asked date's observation, or for CPI the 12-month change computed from
+      the index and rounded as the keys are (row 58).
+  - `realServices` runs each service only on the families `services.yaml` declares. A shortlisted
+    service without an adapter is an error. `extract` now receives the question (row 61).
+- **Fixtures** (`buyer/fixtures/adapters/`):
+  - synthetic bodies in each documented shape, with made-up figures. Raw responses can't be
+    published, and none has been paid for;
+  - the payment terms recorded from the dry run, which the tests check `services.yaml` against.
+- **Runner** (`run.ts`) has three kinds of run:
+  - **benchmark**: the frozen questions of one split (A by default) and the committed seed,
+    checked against `protocol.json`. Every frozen file is checked against `freeze.json` first, and
+    the run refuses to start without `--prove`;
+  - **pilot**: the shortlist on another questions file, with its own seed;
+  - **mock**: the mock sellers, testnet only.
+  - A dry run of the shortlist loads no key and signs nothing, so it reads mainnet without
+    `FERMATA_ALLOW_MAINNET`. Every paid run still needs it.
+- **Prover limits** (rows 63 and 64). A 40 kB response overflowed the old 16 KiB receive limit
+  after sending, which on a real call means paid and lost. Now:
+  - receive limit 128 KiB, which costs nothing on small responses;
+  - paid fetch 180 s, proving attempt 200 s, notary session 240 s.
+  - `attest/scripts/check-tls.sh` checks a seller's TLS support from the machine that will prove
+    (row 65).
+- **Mainnet dry run** (`data/dry-runs/2026-12-22T13-54-46.329Z.json`): split A, 2 repetitions, one
+  unpaid request per service. Every service was quoted at its listed price, with the same `payTo`
+  as in M1:
+
+  | Service | Rail | Calls | Price | Estimate |
+  |---|---|---|---|---|
+  | `c-f7fd7f97` Perplexity via Orthogonal | Gateway | 120 | $0.010856 | $1.302720 |
+  | `c-f5855c0d` Exa answer via AIsa | Gateway | 120 | $0.100000 | $12.000000 |
+  | `c-0a40a7a5` Airscale via Orthogonal | Gateway | 120 | $0.002044 | $0.245280 |
+  | `c-80140fc1` FD income statements | Gateway | 48 | $0.025 | $1.200000 |
+  | `c-61a74007` FD filings | Gateway | 24 | $0.025 | $0.600000 |
+  | `c-8ed1ecc8` FD CPI | Gateway | 12 | $0.025 | $0.300000 |
+  | `c-855c3bfc` FD yield curve | Gateway | 12 | $0.025 | $0.300000 |
+  | `c-f07da905` FD interest rates | Gateway | 12 | $0.025 | $0.300000 |
+  | `c-03cdf0a3` SqueezeOS FRED | vanilla | 48 | $0.001 | $0.048000 |
+  | **Total** | | **516** | | **$16.296000** |
+
+  - $16.248 is on Gateway and $0.048 on vanilla.
+  - The full challenges are kept in `data/private/dry-runs/`, because they echo the request URL
+    (row 60).
+- **Tests:** 164 TypeScript (41 new, for the adapters, the shortlist and the recorded terms) and
+  140 Python. In Rust, 14 unit tests and 5 integration tests. Clippy is clean.
+- **Not done yet:**
+  - no paid mainnet call, so no adapter has seen a real response;
+  - the run needs approval of the amount and a funded buyer wallet;
+  - proofs need a machine that reaches the sellers directly (row 54).

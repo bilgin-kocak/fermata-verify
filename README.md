@@ -14,11 +14,13 @@ How it will work:
    record for every call, TLSNotary proofs for a random sample of calls committed in advance, and an
    anchor of the run on Arc.
 
-> **Status: M4 at its checkpoint.** 9 services are picked, 100 hidden questions with their keys are
-> frozen in `data/freeze.json`, and the buyer has paid mock sellers on Arc testnet and reconciled
-> to the cent. Sampled calls to the mocks are proved with TLSNotary through a notary we run, and
-> every presentation verifies offline. No real services have been scored or proved, no mainnet
-> payments made, and no results published. The table below is kept up to date as milestones land.
+> **Status: M5 at its funding checkpoint.** 9 services are picked, 100 hidden questions with their
+> keys are frozen in `data/freeze.json`, and the buyer has paid mock sellers on Arc testnet and
+> reconciled to the cent. Sampled calls to the mocks are proved with TLSNotary through a notary we
+> run, and every presentation verifies offline. Each real service has an adapter, and an unpaid
+> dry run on Arc mainnet quoted split A at $16.296 for 516 calls. No real service has been paid,
+> scored or proved, and no results are published. The table below is kept up to date as milestones
+> land.
 
 ## What's real vs planned
 
@@ -32,7 +34,9 @@ How it will work:
 | 100 hidden questions and keys from SEC EDGAR and FRED, deterministic checker, protocol frozen before any paid call | Real (M2), tested | `bench/`, [`docs/PROTOCOL.md`](docs/PROTOCOL.md), [`data/freeze.json`](data/freeze.json) |
 | Buyer with caps, ledger and settlement poller, tested on Arc testnet against mock sellers | Real (M3), tested offline and on Arc testnet | `buyer/`, `data/runs/testnet-m3-*` |
 | TLSNotary proofs for a committed sample of paid calls, verified offline; notary public key published | Real (M4), tested on Arc testnet against HTTPS mock sellers; no real seller proved yet | `attest/`, `buyer/src/prover.ts`, [`data/notary.json`](data/notary.json), `data/runs/testnet-m4-*` |
-| Real adapters and the first mainnet run | Planned (M5), needs approval of the budget | `buyer/` |
+| Adapters for the 9 shortlisted services, each scored only on the families it declares | Real (M5), tested against synthetic bodies in each provider's documented shape; no paid response seen yet | `buyer/src/adapters/`, `buyer/fixtures/adapters/` |
+| Mainnet dry run: every service's real 402 quote, nothing signed | Real (M5): split A quoted at $16.296 for 516 calls | `buyer/src/run.ts --dry-run`, [`data/dry-runs/`](data/dry-runs/) |
+| First mainnet run: split A, 2 repetitions, sampled calls proved | Planned (M5), needs approval of the amount and a funded buyer wallet | `buyer/` |
 | Scoring and analysis | Planned (M6) | `bench/` |
 | ScoreAnchor contract on Arc | Planned (M7), mainnet deploy needs approval | `contracts/` |
 | Published results: site, JSON, HTTP API, MCP server | Planned (M8) | `site/`, `api/`, `data/published/` |
@@ -83,6 +87,14 @@ listing to read its 402 payment requirements. It loads no key and signs nothing.
 
 ```bash
 pnpm -C buyer discover
+```
+
+The dry run reads every shortlisted service's real 402 quote on Arc mainnet for one split, with
+one unpaid request per service, and prints per-service quotes and the total. It loads no key and
+signs nothing.
+
+```bash
+pnpm -C buyer run run --dry-run --split A
 ```
 
 Copy `.env.example` to `.env` for local settings. `.env` and `data/private/` are gitignored and

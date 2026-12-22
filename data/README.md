@@ -14,6 +14,11 @@
   proved only if it is signed by this key and verifies offline (`fermata-attest verify
   --offline --notary-key <key>`). The private key is `private/notary.key` on the notary's machine.
 
+- `dry-runs/` (M5): the quotes of each mainnet dry run (`run.ts --dry-run`, unpaid): per service
+  the listed and quoted price, the planned calls and the payment terms of the option it would pay.
+  The full 402 challenges go to `private/dry-runs/`, because sellers echo the request URL in them,
+  which would name questions.
+
 - `runs/`: ledgers and call records of runs in progress, one JSON line per call. They hold hashes
   of response bodies, never the bodies themselves.
 - `published/<run_id>/`: what a published run contains (M8).
