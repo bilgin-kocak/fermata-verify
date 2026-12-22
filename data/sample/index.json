@@ -49,5 +49,9 @@
     }
   ],
   "scoring": "testnet-m4-2",
-  "confirmation": null
+  "confirmation": null,
+  "notary": {
+    "file": "notary.json",
+    "sha256": "e0dddcb7ec5b7219373d3a491a9ea2e78f56ec6ab17eac9a7a2178802d0bc8dc"
+  }
 }

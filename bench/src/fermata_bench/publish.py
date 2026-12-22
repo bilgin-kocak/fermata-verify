@@ -3,6 +3,7 @@
 A publication root holds ``index.json`` and one folder per published run::
 
     <root>/index.json            every published run, and which one is current for scoring and confirmation
+    <root>/notary.json           the public key of the TLSNotary notary that signed the sampled calls' proofs
     <root>/<run_id>/run.json     the anchored run file, byte for byte; its SHA-256 is the anchored root
     <root>/<run_id>/anchor.json  the anchor transaction
     questions.jsonl keys.jsonl calls.jsonl settlements.jsonl   taken from run.json, one record a line
@@ -210,5 +211,8 @@ def update_index(root: Path, document: dict, anchor: dict, out: Path) -> dict:
     index["runs"] = sorted([r for r in index["runs"] if r["run_id"] != document["run_id"]] + [entry], key=lambda r: r["created_at"])
     role = "confirmation" if manifest.get("split") == "B" else "scoring"
     index[role] = document["run_id"]
+    notary = root / "notary.json"
+    shutil.copyfile(paths.DATA / "notary.json", notary)
+    index["notary"] = {"file": "notary.json", "sha256": _sha256(notary)}
     index_path.write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")
     return index

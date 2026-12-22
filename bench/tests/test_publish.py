@@ -106,6 +106,7 @@ def test_the_committed_sample_is_what_the_code_builds(tmp_path: Path) -> None:
     for name in files:
         assert (built / name).read_bytes() == (committed / name).read_bytes(), f"{name}: rebuild data/sample with `fermata-bench publish --run data/runs/testnet-m4-2 --root data/sample --replace`"
     assert (tmp_path / "root" / "index.json").read_text() == (publish.SAMPLE_ROOT / "index.json").read_text()
+    assert (tmp_path / "root" / "notary.json").read_bytes() == (publish.SAMPLE_ROOT / "notary.json").read_bytes() == (paths.DATA / "notary.json").read_bytes()
 
 
 def test_the_command(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

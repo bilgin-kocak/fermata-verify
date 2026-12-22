@@ -1,0 +1,13 @@
+{
+  "notary_key": "02aaf41c068ff8e80cf8b01d9c11297271bf22bb02b07795f096f36a839d1def14",
+  "format": "secp256k1 public key, compressed SEC1 (33 bytes), hex",
+  "signature_algorithm": "SECP256K1ETH",
+  "operator": "Fermata Verify. We run this notary ourselves; independent notaries are planned.",
+  "software": {
+    "attestor": "fermata-attest (attest/ in this repository)",
+    "tlsnotary": "tlsn v0.1.0-alpha.15, git rev 47aee45b53e06648c1b2ad3689b367b8c923fdec"
+  },
+  "created_at": "2026-12-22",
+  "verify": "attest/target/release/fermata-attest verify --offline <presentation> --roots mozilla --notary-key <notary_key>",
+  "note": "Every presentation the scorecard counts as proved is signed by this key and verifies offline. The private key never leaves the machine that runs the notary."
+}
