@@ -1,0 +1,65 @@
+{
+  "interest_rates": [
+    {
+      "bank": "FED",
+      "name": "Federal Funds Rate",
+      "rate": 2.625,
+      "date": "2023-06-30"
+    },
+    {
+      "bank": "FED",
+      "name": "Federal Funds Rate",
+      "rate": 2.625,
+      "date": "2023-06-29"
+    },
+    {
+      "bank": "FED",
+      "name": "Federal Funds Rate",
+      "rate": 2.625,
+      "date": "2023-06-28"
+    },
+    {
+      "bank": "FED",
+      "name": "Federal Funds Rate",
+      "rate": 2.625,
+      "date": "2023-06-27"
+    },
+    {
+      "bank": "FED",
+      "name": "Federal Funds Rate",
+      "rate": 2.625,
+      "date": "2023-06-26"
+    },
+    {
+      "bank": "FED",
+      "name": "Federal Funds Rate",
+      "rate": 2.625,
+      "date": "2023-06-25"
+    },
+    {
+      "bank": "FED",
+      "name": "Federal Funds Rate",
+      "rate": 2.625,
+      "date": "2023-06-24"
+    },
+    {
+      "bank": "FED",
+      "name": "Federal Funds Rate",
+      "rate": 2.625,
+      "date": "2023-06-23"
+    },
+    {
+      "bank": "FED",
+      "name": "Federal Funds Rate",
+      "rate": 2.375,
+      "date": "2023-06-22"
+    },
+    {
+      "bank": "FED",
+      "name": "Federal Funds Rate",
+      "rate": 2.375,
+      "date": "2023-06-21"
+    }
+  ],
+  "next_page_url": "https://example.invalid/next"
+}

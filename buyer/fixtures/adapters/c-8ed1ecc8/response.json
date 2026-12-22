@@ -1,0 +1,12 @@
+{
+  "inflation": [
+    {
+      "series": "cpi_all_nsa",
+      "date": "2024-06-01",
+      "value": 210.0,
+      "change_1m_pct": 0.2,
+      "change_12m_pct": 3.4
+    }
+  ],
+  "next_page_url": null
+}

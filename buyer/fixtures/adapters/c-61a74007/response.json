@@ -1,0 +1,32 @@
+{
+  "filings": [
+    {
+      "cik": 1,
+      "accession_number": "0000000001-24-000012",
+      "filing_type": "10-K",
+      "report_date": "2023-12-31",
+      "filing_date": "2024-02-21",
+      "ticker": "EXMP",
+      "url": "https://example.invalid/filing"
+    },
+    {
+      "cik": 1,
+      "accession_number": "0000000001-23-000010",
+      "filing_type": "10-K",
+      "report_date": "2022-12-31",
+      "filing_date": "2023-02-22",
+      "ticker": "EXMP",
+      "url": "https://example.invalid/filing"
+    },
+    {
+      "cik": 1,
+      "accession_number": "0000000001-22-000011",
+      "filing_type": "10-K",
+      "report_date": "2021-12-31",
+      "filing_date": "2022-02-23",
+      "ticker": "EXMP",
+      "url": "https://example.invalid/filing"
+    }
+  ],
+  "next_page_url": null
+}

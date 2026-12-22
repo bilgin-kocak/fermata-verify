@@ -1,0 +1,15 @@
+{
+  "found": true,
+  "data": {
+    "prompt": "(the question and FORMAT instruction)",
+    "answer": "Example Fixture Corp reported revenue of $1,234.5 million for fiscal 2022.\n\nANSWER: 1234.5",
+    "answerMarkdown": "Example Fixture Corp reported revenue of **$1,234.5 million** for fiscal 2022.\n\nANSWER: 1234.5",
+    "citations": [
+      {
+        "title": "Example Fixture Corp 10-K",
+        "url": "https://example.invalid/10k",
+        "snippet": "Revenue 1,234.5"
+      }
+    ]
+  }
+}

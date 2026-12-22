@@ -1,0 +1,9 @@
+{
+  "status": "not_found",
+  "response": "No relevant information found.",
+  "reasoning": null,
+  "sources": [],
+  "confidence_score": 0.1,
+  "certainty_tag": "low",
+  "duration_ms": 6900
+}

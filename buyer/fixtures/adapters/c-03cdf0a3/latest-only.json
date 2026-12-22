@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-18",
+  "info": {
+    "frequency": "Daily",
+    "title": "10-Year Treasury (fixture)",
+    "units": "Percent"
+  },
+  "product": "SML FRED Series",
+  "series_id": "DGS10",
+  "source": "fred_public_series_table",
+  "status": "ready",
+  "value": "3.33"
+}

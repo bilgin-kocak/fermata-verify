@@ -1,0 +1,226 @@
+{
+  "about": "The public payment terms each shortlisted service sent in its 402 challenge to the mainnet dry run of 2026-12-22T13-54-46.329Z (unpaid). From data/dry-runs/2026-12-22T13-54-46.329Z.json, whose challenges are kept privately because their resource URLs echo the request.",
+  "recorded_at": "2026-12-22T13-54-46.329Z",
+  "services": {
+    "c-f7fd7f97": {
+      "endpoint": "https://np.orthogonal.com/anyapi/v1/run/perplexity.search",
+      "rail": "gateway",
+      "quoted_usd": "0.010856",
+      "requirement": {
+        "scheme": "exact",
+        "network": "eip155:5042",
+        "amount": "10856",
+        "asset": "0x3600000000000000000000000000000000000000",
+        "payTo": "0x12A36EA39c0dd72E26F0fE481eaC640C8F6B4955",
+        "maxTimeoutSeconds": 604900,
+        "extra": {
+          "name": "GatewayWalletBatched",
+          "version": "1",
+          "verifyingContract": "0x77777777dcc4d5a8b6e418fd04d8997ef11000ee"
+        }
+      },
+      "resource_url": "https://np.orthogonal.com/anyapi/v1/run/perplexity.search",
+      "networks_offered": [
+        "eip155:5042",
+        "eip155:8453"
+      ]
+    },
+    "c-f5855c0d": {
+      "endpoint": "https://api.aisa.one/apis/v2/exa/answer",
+      "rail": "gateway",
+      "quoted_usd": "0.100000",
+      "requirement": {
+        "scheme": "exact",
+        "network": "eip155:5042",
+        "amount": "100000",
+        "asset": "0x3600000000000000000000000000000000000000",
+        "payTo": "0x8e558e15A0Bc6e79b753B7d5Db38FAF0011a1002",
+        "maxTimeoutSeconds": 604900,
+        "extra": {
+          "name": "GatewayWalletBatched",
+          "verifyingContract": "0x77777777dcc4d5a8b6e418fd04d8997ef11000ee",
+          "version": "1"
+        }
+      },
+      "resource_url": "/apis/v2/exa/answer",
+      "networks_offered": [
+        "eip155:1",
+        "eip155:10",
+        "eip155:130",
+        "eip155:1329",
+        "eip155:137",
+        "eip155:146",
+        "eip155:42161",
+        "eip155:43114",
+        "eip155:480",
+        "eip155:5042",
+        "eip155:8453",
+        "eip155:999"
+      ]
+    },
+    "c-0a40a7a5": {
+      "endpoint": "https://np.orthogonal.com/airscale/v1/airsearch",
+      "rail": "gateway",
+      "quoted_usd": "0.002044",
+      "requirement": {
+        "scheme": "exact",
+        "network": "eip155:5042",
+        "amount": "2044",
+        "asset": "0x3600000000000000000000000000000000000000",
+        "payTo": "0x78f3Ef45e423D317fD4F5424708C5dB9581f3B4b",
+        "maxTimeoutSeconds": 604900,
+        "extra": {
+          "name": "GatewayWalletBatched",
+          "version": "1",
+          "verifyingContract": "0x77777777dcc4d5a8b6e418fd04d8997ef11000ee"
+        }
+      },
+      "resource_url": "https://np.orthogonal.com/airscale/v1/airsearch",
+      "networks_offered": [
+        "eip155:5042",
+        "eip155:8453"
+      ]
+    },
+    "c-80140fc1": {
+      "endpoint": "https://np.orthogonal.com/financial-datasets/financials/income-statements",
+      "rail": "gateway",
+      "quoted_usd": "0.025000",
+      "requirement": {
+        "scheme": "exact",
+        "network": "eip155:5042",
+        "amount": "25000",
+        "asset": "0x3600000000000000000000000000000000000000",
+        "payTo": "0xCa82340A657dF005743FF5eb2474729Ae80924B9",
+        "maxTimeoutSeconds": 604900,
+        "extra": {
+          "name": "GatewayWalletBatched",
+          "version": "1",
+          "verifyingContract": "0x77777777dcc4d5a8b6e418fd04d8997ef11000ee"
+        }
+      },
+      "resource_url": "https://np.orthogonal.com/financial-datasets/financials/income-statements",
+      "networks_offered": [
+        "eip155:5042",
+        "eip155:8453"
+      ]
+    },
+    "c-61a74007": {
+      "endpoint": "https://np.orthogonal.com/financial-datasets/filings",
+      "rail": "gateway",
+      "quoted_usd": "0.025000",
+      "requirement": {
+        "scheme": "exact",
+        "network": "eip155:5042",
+        "amount": "25000",
+        "asset": "0x3600000000000000000000000000000000000000",
+        "payTo": "0xCa82340A657dF005743FF5eb2474729Ae80924B9",
+        "maxTimeoutSeconds": 604900,
+        "extra": {
+          "name": "GatewayWalletBatched",
+          "version": "1",
+          "verifyingContract": "0x77777777dcc4d5a8b6e418fd04d8997ef11000ee"
+        }
+      },
+      "resource_url": "https://np.orthogonal.com/financial-datasets/filings",
+      "networks_offered": [
+        "eip155:5042",
+        "eip155:8453"
+      ]
+    },
+    "c-8ed1ecc8": {
+      "endpoint": "https://np.orthogonal.com/financial-datasets/macro/inflation",
+      "rail": "gateway",
+      "quoted_usd": "0.025000",
+      "requirement": {
+        "scheme": "exact",
+        "network": "eip155:5042",
+        "amount": "25000",
+        "asset": "0x3600000000000000000000000000000000000000",
+        "payTo": "0xCa82340A657dF005743FF5eb2474729Ae80924B9",
+        "maxTimeoutSeconds": 604900,
+        "extra": {
+          "name": "GatewayWalletBatched",
+          "version": "1",
+          "verifyingContract": "0x77777777dcc4d5a8b6e418fd04d8997ef11000ee"
+        }
+      },
+      "resource_url": "https://np.orthogonal.com/financial-datasets/macro/inflation",
+      "networks_offered": [
+        "eip155:5042",
+        "eip155:8453"
+      ]
+    },
+    "c-855c3bfc": {
+      "endpoint": "https://np.orthogonal.com/financial-datasets/macro/yield-curve",
+      "rail": "gateway",
+      "quoted_usd": "0.025000",
+      "requirement": {
+        "scheme": "exact",
+        "network": "eip155:5042",
+        "amount": "25000",
+        "asset": "0x3600000000000000000000000000000000000000",
+        "payTo": "0xCa82340A657dF005743FF5eb2474729Ae80924B9",
+        "maxTimeoutSeconds": 604900,
+        "extra": {
+          "name": "GatewayWalletBatched",
+          "version": "1",
+          "verifyingContract": "0x77777777dcc4d5a8b6e418fd04d8997ef11000ee"
+        }
+      },
+      "resource_url": "https://np.orthogonal.com/financial-datasets/macro/yield-curve",
+      "networks_offered": [
+        "eip155:5042",
+        "eip155:8453"
+      ]
+    },
+    "c-f07da905": {
+      "endpoint": "https://np.orthogonal.com/financial-datasets/macro/interest-rates",
+      "rail": "gateway",
+      "quoted_usd": "0.025000",
+      "requirement": {
+        "scheme": "exact",
+        "network": "eip155:5042",
+        "amount": "25000",
+        "asset": "0x3600000000000000000000000000000000000000",
+        "payTo": "0xCa82340A657dF005743FF5eb2474729Ae80924B9",
+        "maxTimeoutSeconds": 604900,
+        "extra": {
+          "name": "GatewayWalletBatched",
+          "version": "1",
+          "verifyingContract": "0x77777777dcc4d5a8b6e418fd04d8997ef11000ee"
+        }
+      },
+      "resource_url": "https://np.orthogonal.com/financial-datasets/macro/interest-rates",
+      "networks_offered": [
+        "eip155:5042",
+        "eip155:8453"
+      ]
+    },
+    "c-03cdf0a3": {
+      "endpoint": "https://squeezeos.scriptmasterlabs.com/api/fred/series/{series_id}",
+      "rail": "vanilla",
+      "quoted_usd": "0.001000",
+      "requirement": {
+        "scheme": "exact",
+        "network": "eip155:5042",
+        "amount": "1000",
+        "asset": "0x3600000000000000000000000000000000000000",
+        "payTo": "0x6756fC9A7abf9043bC4DdBB91121E12CEf1b108d",
+        "maxTimeoutSeconds": 120,
+        "extra": {
+          "name": "USDC",
+          "version": "2"
+        }
+      },
+      "resource_url": "https://squeezeos-api.onrender.com/api/fred/series/CPIAUCNS",
+      "networks_offered": [
+        "eip155:5042",
+        "eip155:8453",
+        "mvx:1",
+        "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+        "xrpl:0",
+        "xrpl:21337"
+      ]
+    }
+  }
+}

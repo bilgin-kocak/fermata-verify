@@ -26,10 +26,36 @@ export interface ServiceQuote {
   readonly endpoint: string;
   readonly rail: string;
   readonly calls: number;
+  /** The catalog price when the service was shortlisted, for comparison; null for mocks. */
+  readonly listed_usd: string | null;
   readonly quoted_usd: string | null;
   readonly estimate_usd: string | null;
   readonly over_per_call_cap: boolean;
   readonly error: string | null;
+  /** The option the quote takes from the challenge: scheme, network, amount, asset, payTo. */
+  readonly requirement: unknown;
+  /**
+   * The decoded PAYMENT-REQUIRED challenge the quote came from. Its resource URL can echo the
+   * request, and so the question asked: keep it private (`publicQuote` drops it).
+   */
+  readonly challenge: unknown;
+}
+
+/** The terms of a payment option that say nothing about the request: an allow-list. */
+const PUBLIC_REQUIREMENT_FIELDS = ["scheme", "network", "amount", "asset", "payTo", "maxTimeoutSeconds", "extra"] as const;
+
+/**
+ * A quote without what could reveal the question: the challenge and the option's other fields
+ * (sellers echo the request URL in both), and the query string of the resource URL.
+ */
+export function publicQuote(q: ServiceQuote): Omit<ServiceQuote, "challenge"> & { readonly resource_url: string | null; readonly networks_offered: readonly string[] } {
+  const { challenge, requirement, ...rest } = q;
+  const c = (challenge ?? {}) as { resource?: { url?: unknown }; accepts?: readonly { network?: unknown }[] };
+  const url = typeof c.resource?.url === "string" ? c.resource.url.split("?")[0] ?? null : null;
+  const networks = [...new Set((c.accepts ?? []).map((a) => String(a.network)))].sort();
+  const option = (requirement ?? null) as Record<string, unknown> | null;
+  const terms = option === null ? null : Object.fromEntries(PUBLIC_REQUIREMENT_FIELDS.filter((k) => k in option).map((k) => [k, option[k]]));
+  return { ...rest, requirement: terms, resource_url: url, networks_offered: networks };
 }
 
 export interface DryRunReport {
@@ -50,6 +76,8 @@ export async function dryRun(options: {
   readonly network: ArcNetwork;
   readonly maxPriceAtomic: bigint;
   readonly maxTotalAtomic: bigint;
+  /** Listed prices by service id, shown beside the quotes. */
+  readonly listed?: ReadonlyMap<string, string>;
   readonly deps: PayerDeps;
 }): Promise<DryRunReport> {
   // Sampling does not matter for a quote, so any seed will do for the plan.
@@ -59,19 +87,21 @@ export async function dryRun(options: {
   for (const service of options.services) {
     const calls = plan.filter((call) => call.serviceId === service.id);
     const first = calls[0];
+    const base = { service_id: service.id, endpoint: service.endpoint, rail: service.rail, calls: calls.length, listed_usd: options.listed?.get(service.id) ?? null };
+    const failed = (error: string) => ({ ...base, quoted_usd: null, estimate_usd: null, over_per_call_cap: false, error, requirement: null, challenge: null });
     if (!first) {
-      quotes.push({ service_id: service.id, endpoint: service.endpoint, rail: service.rail, calls: 0, quoted_usd: null, estimate_usd: null, over_per_call_cap: false, error: "no planned calls" });
+      quotes.push(failed("no planned calls"));
       continue;
     }
     let result;
     try {
       result = await quote(service.adapter.prepare(first.question), options.network, service.rail, options.deps);
     } catch (error) {
-      quotes.push({ service_id: service.id, endpoint: service.endpoint, rail: service.rail, calls: calls.length, quoted_usd: null, estimate_usd: null, over_per_call_cap: false, error: (error as Error).message });
+      quotes.push(failed((error as Error).message));
       continue;
     }
     if (!result.ok) {
-      quotes.push({ service_id: service.id, endpoint: service.endpoint, rail: service.rail, calls: calls.length, quoted_usd: null, estimate_usd: null, over_per_call_cap: false, error: result.error });
+      quotes.push(failed(result.error));
       continue;
     }
     const price = result.quote.priceAtomic;
@@ -79,14 +109,13 @@ export async function dryRun(options: {
     const estimate = over ? 0n : price * BigInt(calls.length);
     total += estimate;
     quotes.push({
-      service_id: service.id,
-      endpoint: service.endpoint,
-      rail: service.rail,
-      calls: calls.length,
+      ...base,
       quoted_usd: atomicToUsd(price),
       estimate_usd: atomicToUsd(estimate),
       over_per_call_cap: over,
       error: over ? "quoted above the per-call cap: every call would be refused" : null,
+      requirement: result.quote.requirement,
+      challenge: result.quote.paymentRequired,
     });
   }
   return {
@@ -106,7 +135,8 @@ export function formatDryRun(report: DryRunReport): string {
   for (const q of report.services) {
     const price = q.quoted_usd === null ? "no quote" : `$${q.quoted_usd} a call`;
     const estimate = q.estimate_usd === null ? "" : ` = $${q.estimate_usd}`;
-    lines.push(`  ${q.service_id}  ${q.rail}  ${q.calls} calls × ${price}${estimate}${q.error ? `  [${q.error}]` : ""}`);
+    const listed = q.listed_usd === null ? "" : q.quoted_usd !== null && usdToAtomic(q.listed_usd) === usdToAtomic(q.quoted_usd) ? " (as listed)" : ` (listed $${q.listed_usd})`;
+    lines.push(`  ${q.service_id}  ${q.rail}  ${q.calls} calls × ${price}${listed}${estimate}${q.error ? `  [${q.error}]` : ""}`);
   }
   lines.push("", `Total: ${report.calls} calls, estimated $${report.total_usd} (caps: $${report.max_price_usd} a call, $${report.max_total_usd} a run)`);
   if (report.over_run_cap) lines.push("The estimate is above the run cap: the run would stop paying when it reaches the cap.");

@@ -132,6 +132,7 @@ export interface Protocol {
   readonly version: number;
   readonly seed_sha256: string;
   readonly families: Readonly<Record<string, { readonly split_a: number; readonly split_b: number; readonly unit: string }>>;
+  readonly splits: Readonly<Record<string, { readonly role: string; readonly questions: number }>>;
   readonly repetitions: number;
   readonly caps_usd: { readonly per_call: string; readonly per_run: string };
   readonly max_concurrent_per_service: number;

@@ -365,7 +365,7 @@ export async function runCalls(options: RunOptions): Promise<RunSummary> {
       if (outcome.stage === "sent" && outcome.httpStatus !== null && outcome.httpStatus >= 200 && outcome.httpStatus < 300) {
         try {
           reply = {
-            text: service.adapter.extract({ status: outcome.httpStatus, contentType: outcome.contentType, body: outcome.body }),
+            text: service.adapter.extract({ status: outcome.httpStatus, contentType: outcome.contentType, body: outcome.body }, call.question),
             error: null,
           };
         } catch (error) {

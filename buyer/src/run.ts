@@ -1,10 +1,12 @@
 /**
  * The runner's command line.
  *
- *   node src/run.ts --mocks URL --run-id ID [--questions PATH] [--dry-run] [--retry-unpaid]
- *                   [--reps N] [--k N] [--poll-rounds N] [--poll-interval SECONDS] [--no-poll]
- *                   [--mocks-ca PEM] [--mocks-tls13 URL]
- *                   [--prove [--notary HOST:PORT] [--attest-bin PATH]]
+ *   node src/run.ts --dry-run [--split A] [--services ID,ID] [--questions PATH]
+ *   node src/run.ts --run-id ID --prove [--split A] [--services ID,ID]       a benchmark run
+ *   node src/run.ts --run-id ID --questions PATH [--services ID,ID]          a pilot run
+ *   node src/run.ts --mocks URL --run-id ID [--questions PATH] [--mocks-ca PEM] [--mocks-tls13 URL]
+ *     common: [--retry-unpaid] [--reps N] [--k N] [--poll-rounds N] [--poll-interval SECONDS]
+ *             [--no-poll] [--prove [--notary HOST:PORT] [--attest-bin PATH]]
  *   node src/run.ts poll --run-id ID [--poll-rounds N] [--poll-interval SECONDS]
  *   node src/run.ts reconcile --run-id ID
  *
@@ -15,13 +17,24 @@
  * 3. follows each payment until it is completed or failed (settlements.jsonl);
  * 4. writes reconciliation.json: the ledger's paid_usd against the change in balances.
  *
- * `--dry-run` loads no key and signs nothing: one unpaid request per service, then quotes.
+ * Three kinds of run:
+ * - benchmark: the shortlist (config/services.yaml, each service with its adapter and only its
+ *   declared families) on one split of the frozen questions (data/private/questions.jsonl), with
+ *   the committed seed (data/private/seed.hex, whose hash protocol.json holds). The freeze is
+ *   checked first, and the sample must be proved (`--prove`).
+ * - pilot: the shortlist on another questions file (`--questions`), with the run's own seed,
+ *   never the benchmark's. For checking adapters against live responses.
+ * - mock: the mock sellers (`--mocks`), on Arc testnet only.
+ *
+ * `--dry-run` loads no key and signs nothing: one unpaid request per service, then quotes. For
+ * the shortlist it reads services.yaml's network (Arc mainnet) without FERMATA_ALLOW_MAINNET,
+ * since nothing can be paid. It writes the quotes to data/dry-runs/ and the decoded 402
+ * challenges, whose resource URLs can echo a question, to data/private/dry-runs/. Every paid run
+ * goes through loadConfig, which refuses mainnet unless FERMATA_ALLOW_MAINNET=yes.
  *
  * `--prove` sends every sampled call through the TLSNotary prover (`attest/`, `prover.ts`): our
  * notary must be running at `--notary`, and its public key is read from data/notary.json, where
  * it is published. `--mocks-ca` trusts the mocks' test CA, in this process and in the prover.
- *
- * M3 runs only the mock sellers, on Arc testnet. Real services get their adapters in M5.
  */
 
 import { createHash, randomBytes } from "node:crypto";
@@ -33,30 +46,45 @@ import { parseArgs } from "node:util";
 
 import { privateKeyToAccount } from "viem/accounts";
 
-import { type BuyerConfig, loadConfig } from "./config.ts";
+import { realServices } from "./adapters/index.ts";
+import { type BuyerConfig, loadCaps, loadConfig } from "./config.ts";
+import { freezeProblems } from "./freeze.ts";
 import { DATA_DIR, loadBuyerKey } from "./keys.ts";
 import { mockServices } from "./mock-adapters.ts";
 import { MOCK_SELLERS } from "./mock-sellers.ts";
 import { atomicToUsd, usdToAtomic } from "./money.ts";
+import { type ArcNetwork, NETWORKS } from "./networks.ts";
 import { createPaymentSigner } from "./payer.ts";
 import { checkProver, DEFAULT_PROVER, type ProverConfig, spawnExec } from "./prover.ts";
-import { dryRun, formatDryRun, nextRunManifest, reconcile } from "./reconcile.ts";
+import { dryRun, formatDryRun, nextRunManifest, publicQuote, reconcile } from "./reconcile.ts";
 import { loadProtocol, type Question, readJsonl } from "./records.ts";
 import { runCalls, runPaths, type RunService } from "./runner.ts";
 import { commitment, parseSeedHex } from "./seed.ts";
+import { loadServices, type ServicesConfig } from "./services.ts";
 import { type Balances, pollSettlements, readBalances, type SettlementDeps } from "./settlement.ts";
 
 const MOCK_QUESTIONS = new URL("../fixtures/mock/questions.jsonl", import.meta.url).pathname;
 const REPO_DIR = dirname(DATA_DIR);
+const SERVICES_YAML = join(REPO_DIR, "config", "services.yaml");
+/** The frozen benchmark questions and the seed whose commitment protocol.json holds. */
+const BENCHMARK_QUESTIONS = join(DATA_DIR, "private", "questions.jsonl");
+const BENCHMARK_SEED = join(DATA_DIR, "private", "seed.hex");
+/** Dry-run quotes: the public summary, and the full challenges (which can echo a question) privately. */
+const DRY_RUNS_DIR = join(DATA_DIR, "dry-runs");
+const PRIVATE_DRY_RUNS_DIR = join(DATA_DIR, "private", "dry-runs");
 const DEFAULT_ATTEST_BIN = join(REPO_DIR, "attest", "target", "release", "fermata-attest");
 /** Where our notary's public key is published. */
 const NOTARY_JSON = join(DATA_DIR, "notary.json");
 const RUN_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 
+type RunKind = "benchmark" | "pilot" | "mock";
+
 interface Manifest {
   readonly run_id: string;
-  readonly kind: "mock";
+  readonly kind: RunKind;
   readonly network: string;
+  /** The split a benchmark run scores (or one picked with --split), else null. */
+  readonly split: string | null;
   readonly services: readonly { readonly id: string; readonly endpoint: string; readonly rail: string; readonly families: readonly string[] }[];
   readonly questions_file: string;
   readonly questions_sha256: string;
@@ -101,14 +129,31 @@ function writeJson(path: string, value: unknown): void {
   writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
 }
 
-/** A mock run's own seed, kept privately with the run. Never the benchmark's seed: a mock run's sampled flags would reveal it. */
-function mockSeed(privateDir: string): Buffer {
+/**
+ * A mock or pilot run's own seed, kept privately with the run. Never the benchmark's seed: such a
+ * run's sampled flags would reveal it.
+ */
+function ownSeed(privateDir: string): Buffer {
   const path = join(privateDir, "seed.hex");
   if (!existsSync(path)) {
     mkdirSync(privateDir, { recursive: true });
     writeFileSync(path, `${randomBytes(32).toString("hex")}\n`, { mode: 0o600, flag: "wx" });
   }
   return parseSeedHex(readFileSync(path, "utf8"));
+}
+
+/** The committed seed, checked against protocol.json's commitment. */
+function benchmarkSeed(expectedSha256: string): Buffer {
+  if (!existsSync(BENCHMARK_SEED)) throw new Error(`a benchmark run needs the committed seed at ${BENCHMARK_SEED}`);
+  const seed = parseSeedHex(readFileSync(BENCHMARK_SEED, "utf8"));
+  if (commitment(seed) !== expectedSha256) throw new Error(`${BENCHMARK_SEED} does not match the seed commitment in protocol.json`);
+  return seed;
+}
+
+function networkOf(caip2: string): ArcNetwork {
+  const network = Object.values(NETWORKS).find((n) => n.caip2 === caip2);
+  if (!network) throw new Error(`services.yaml names network ${caip2}, which is not an Arc network`);
+  return network;
 }
 
 function int(value: string | undefined, name: string, fallback: number): number {
@@ -194,50 +239,82 @@ async function main(argv: string[]): Promise<void> {
       prove: { type: "boolean", default: false },
       notary: { type: "string", default: "127.0.0.1:7047" },
       "attest-bin": { type: "string" },
+      split: { type: "string" },
+      services: { type: "string" },
     },
   });
-  const config = loadConfig();
   const protocol = loadProtocol();
   const runId = values["run-id"];
   const pollRounds = int(values["poll-rounds"], "poll-rounds", 30);
   const pollInterval = int(values["poll-interval"], "poll-interval", 10);
 
-  if (!values.mocks && command === "run") {
-    throw new Error("until M5 the runner pays the mock sellers only: pass --mocks URL (real-service adapters come in M5)");
+  if (command !== "run") {
+    if (!runId || !RUN_ID.test(runId)) throw new Error("--run-id is required: letters, digits, '.', '_' and '-'");
+    const config = loadConfig();
+    const runDir = dirname(runPaths(DATA_DIR, runId).ledger);
+    if (command === "poll") await poll(config, runDir, pollRounds, pollInterval);
+    else await reconcileRun(config, runDir, runId);
+    return;
   }
-  if (values.mocks && config.network.mainnet) throw new Error("mock runs are for Arc testnet only");
+
+  const mocksUrl = values.mocks?.replace(/\/$/, "");
+  const kind: RunKind = mocksUrl ? "mock" : values.questions ? "pilot" : "benchmark";
+  if (kind !== "mock" && (values["mocks-ca"] || values["mocks-tls13"])) throw new Error("--mocks-ca and --mocks-tls13 are for mock runs only");
+  if (kind === "mock" && values.services) throw new Error("--services picks shortlisted services; mock runs use the mock sellers");
+  const shortlist: ServicesConfig | null = kind === "mock" ? null : loadServices(SERVICES_YAML);
+  const only = values.services?.split(",").map((id) => id.trim()).filter((id) => id !== "");
+  // Checks on the configuration come first. A dry run of the shortlist needs none: it signs
+  // nothing, so it reads services.yaml's network without FERMATA_ALLOW_MAINNET.
+  const config = values["dry-run"] && shortlist ? null : loadConfig();
+  if (kind === "mock" && config?.network.mainnet) throw new Error("mock runs are for Arc testnet only");
+  if (config && shortlist && config.network.caip2 !== shortlist.network) {
+    throw new Error(`services.yaml is for ${shortlist.network}, but FERMATA_CHAIN selects ${config.network.caip2}`);
+  }
+  if (kind === "benchmark" && !values["dry-run"] && !values.prove) throw new Error("a benchmark run proves its sample (PROTOCOL.md): pass --prove");
 
   const mocksCa = values["mocks-ca"] ? resolve(values["mocks-ca"]) : null;
-  if (mocksCa) {
-    // The mocks' test CA, for this process's fetch. Only ever for mock runs (testnet, above).
-    setDefaultCACertificates([...getCACertificates("default"), readFileSync(mocksCa, "utf8")]);
-  }
-  const mocksUrl = values.mocks?.replace(/\/$/, "");
   const tls13Url = values["mocks-tls13"]?.replace(/\/$/, "");
-  const services: RunService[] = mocksUrl ? mockServices(protocol, mocksUrl, MOCK_SELLERS, tls13Url) : [];
-  const questionsFile = resolve(values.questions ?? MOCK_QUESTIONS);
+  const services: RunService[] = shortlist ? realServices(protocol, shortlist, only) : mockServices(protocol, mocksUrl as string, MOCK_SELLERS, tls13Url);
+  const questionsFile = resolve(values.questions ?? (kind === "mock" ? MOCK_QUESTIONS : BENCHMARK_QUESTIONS));
+  const split = values.split ?? (kind === "benchmark" ? "A" : null);
+  if (kind === "benchmark") {
+    if (!split || !(split in protocol.splits)) throw new Error(`--split must be one of ${Object.keys(protocol.splits).join(", ")}`);
+    const problems = freezeProblems(REPO_DIR);
+    if (problems.length > 0) throw new Error(`the frozen files do not match data/freeze.json:\n  ${problems.join("\n  ")}`);
+  }
+  const allQuestions = readJsonl<Question>(questionsFile);
+  const questions = split === null ? allQuestions : allQuestions.filter((q) => q.split === split);
+  if (questions.length === 0) throw new Error(`no questions${split === null ? "" : ` in split ${split}`} in ${questionsFile}`);
   const repetitions = int(values.reps, "reps", protocol.repetitions);
   const k = int(values.k, "k", protocol.sampling.k);
 
-  if (command === "run" && values["dry-run"]) {
-    const questions = readJsonl<Question>(questionsFile);
-    const report = await dryRun({ services, questions, repetitions, network: config.network, maxPriceAtomic: config.maxPriceAtomic, maxTotalAtomic: config.maxTotalAtomic, deps: { fetch } });
+  if (values["dry-run"]) {
+    // Nothing is signed or paid, so the shortlist's own network needs no FERMATA_ALLOW_MAINNET.
+    const network = shortlist ? networkOf(shortlist.network) : (config as BuyerConfig).network;
+    const caps = loadCaps();
+    const listed = new Map(shortlist?.services.map((s) => [s.id, s.listedPriceUsd]) ?? []);
+    const report = await dryRun({ services, questions, repetitions, network, maxPriceAtomic: caps.maxPriceAtomic, maxTotalAtomic: caps.maxTotalAtomic, listed, deps: { fetch } });
     console.log(formatDryRun(report));
+    if (shortlist) {
+      const stamp = new Date().toISOString().replace(/:/g, "-");
+      const full = { kind, split, questions: questions.length, repetitions, ...report };
+      const out = join(DRY_RUNS_DIR, `${stamp}.json`);
+      const privateOut = join(PRIVATE_DRY_RUNS_DIR, `${stamp}.json`);
+      writeJson(privateOut, full);
+      writeJson(out, { ...full, services: report.services.map(publicQuote) });
+      console.log(`\nwrote ${out.slice(REPO_DIR.length + 1)} (quotes) and ${privateOut.slice(REPO_DIR.length + 1)} (full challenges)`);
+    }
     return;
   }
 
   if (!runId || !RUN_ID.test(runId)) throw new Error("--run-id is required: letters, digits, '.', '_' and '-'");
+  if (!config) throw new Error("unreachable: a paid run always loads its configuration");
+  if (mocksCa) {
+    // The mocks' test CA, for this process's fetch. Only ever for mock runs (testnet, above).
+    setDefaultCACertificates([...getCACertificates("default"), readFileSync(mocksCa, "utf8")]);
+  }
   const paths = runPaths(DATA_DIR, runId);
   const runDir = dirname(paths.ledger);
-
-  if (command === "poll") {
-    await poll(config, runDir, pollRounds, pollInterval);
-    return;
-  }
-  if (command === "reconcile") {
-    await reconcileRun(config, runDir, runId);
-    return;
-  }
 
   let prover: ProverConfig | null = null;
   if (values.prove) {
@@ -258,14 +335,14 @@ async function main(argv: string[]): Promise<void> {
   }
 
   const questionsText = readFileSync(questionsFile, "utf8");
-  const questions = readJsonl<Question>(questionsFile);
-  const seed = mockSeed(paths.privateDir);
+  const seed = kind === "benchmark" ? benchmarkSeed(protocol.seed_sha256) : ownSeed(paths.privateDir);
   const account = privateKeyToAccount(loadBuyerKey(config.network));
   const manifestPath = join(runDir, "manifest.json");
   const wanted = {
     run_id: runId,
-    kind: "mock" as const,
+    kind,
     network: config.network.caip2,
+    split,
     services: services.map((s) => ({ id: s.id, endpoint: s.endpoint, rail: s.rail, families: s.families })),
     questions_file: questionsFile.startsWith(dirname(DATA_DIR)) ? questionsFile.slice(dirname(DATA_DIR).length + 1) : questionsFile,
     questions_sha256: createHash("sha256").update(questionsText).digest("hex"),

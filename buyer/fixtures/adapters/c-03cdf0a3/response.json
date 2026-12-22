@@ -1,0 +1,30 @@
+{
+  "series_id": "CPIAUCNS",
+  "title": "CPI-U all items, not seasonally adjusted (fixture)",
+  "units": "Index 1982-1984=100",
+  "frequency": "Monthly",
+  "latest": {
+    "date": "2024-06-01",
+    "value": "210.000"
+  },
+  "observations": [
+    {
+      "realtime_start": "2024-07-11",
+      "realtime_end": "2024-07-11",
+      "date": "2023-06-01",
+      "value": "203.000"
+    },
+    {
+      "realtime_start": "2024-07-11",
+      "realtime_end": "2024-07-11",
+      "date": "2024-05-01",
+      "value": "209.580"
+    },
+    {
+      "realtime_start": "2024-07-11",
+      "realtime_end": "2024-07-11",
+      "date": "2024-06-01",
+      "value": "210.000"
+    }
+  ]
+}

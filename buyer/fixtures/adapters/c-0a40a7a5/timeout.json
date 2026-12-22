@@ -1,0 +1,9 @@
+{
+  "status": "timeout",
+  "response": "No relevant information found.",
+  "reasoning": null,
+  "sources": [],
+  "confidence_score": 0,
+  "certainty_tag": "low",
+  "duration_ms": 150000
+}

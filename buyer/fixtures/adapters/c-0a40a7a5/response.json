@@ -1,0 +1,12 @@
+{
+  "status": "success",
+  "response": "Example Fixture Corp's revenue for fiscal 2022 was 1,234.5 million US dollars.\n\nANSWER: 1234.5",
+  "reasoning": "The fixture's annual report states it.",
+  "sources": [
+    "https://example.invalid/10k",
+    "serp_snippets"
+  ],
+  "confidence_score": 0.9,
+  "certainty_tag": "high",
+  "duration_ms": 8420
+}

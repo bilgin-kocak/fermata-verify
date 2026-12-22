@@ -274,14 +274,22 @@ describe("runCalls", () => {
     expect(harness.gateway.verifyCalls).toBe(0);
   });
 
-  it("refuses a mock run on mainnet and a run without mocks", async () => {
+  it("refuses a mock run on mainnet, the shortlist on testnet, and a benchmark run without proofs", async () => {
     const { execFile } = await import("node:child_process");
     const { promisify } = await import("node:util");
     const run = promisify(execFile);
     const script = new URL("../src/run.ts", import.meta.url).pathname;
-    const mainnet = { ...process.env, FERMATA_CHAIN: "arc", FERMATA_ALLOW_MAINNET: "yes" };
+    const mainnet = { ...process.env, FERMATA_CHAIN: "arc", FERMATA_ALLOW_MAINNET: "yes", BUYER_PRIVATE_KEY: "" };
+    const testnet = { ...process.env, FERMATA_CHAIN: "arcTestnet" };
     await expect(run(process.execPath, [script, "--mocks", harness.sellerUrl, "--dry-run"], { env: mainnet })).rejects.toMatchObject({ stderr: expect.stringMatching(/testnet only/) });
-    await expect(run(process.execPath, [script, "--run-id", "x"], { env: { ...process.env, FERMATA_CHAIN: "arcTestnet" } })).rejects.toMatchObject({ stderr: expect.stringMatching(/mock sellers only/) });
+    await expect(run(process.execPath, [script, "--run-id", "x"], { env: testnet })).rejects.toMatchObject({
+      stderr: expect.stringMatching(/services\.yaml is for eip155:5042, but FERMATA_CHAIN selects eip155:5042002/),
+    });
+    await expect(run(process.execPath, [script, "--run-id", "x"], { env: mainnet })).rejects.toMatchObject({ stderr: expect.stringMatching(/pass --prove/) });
+    await expect(run(process.execPath, [script, "--run-id", "x", "--prove"], { env: { ...process.env, FERMATA_CHAIN: "arc", FERMATA_ALLOW_MAINNET: "" } })).rejects.toMatchObject({
+      stderr: expect.stringMatching(/Refusing Arc mainnet/),
+    });
+    await expect(run(process.execPath, [script, "--services", "c-nope", "--dry-run"], { env: testnet })).rejects.toMatchObject({ stderr: expect.stringMatching(/not in services\.yaml: c-nope/) });
   });
 
   it("quotes every service in a dry run without signing", async () => {

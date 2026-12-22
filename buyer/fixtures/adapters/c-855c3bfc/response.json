@@ -1,0 +1,17 @@
+{
+  "yield_curve": [
+    {
+      "date": "2024-03-15",
+      "1_month": 2.11,
+      "3_month": 2.12,
+      "6_month": 2.13,
+      "1_year": 2.14,
+      "2_year": 2.15,
+      "5_year": 2.17,
+      "10_year": 3.21,
+      "20_year": 3.31,
+      "30_year": 3.41
+    }
+  ],
+  "next_page_url": null
+}
