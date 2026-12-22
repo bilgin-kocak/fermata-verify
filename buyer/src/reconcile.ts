@@ -10,6 +10,9 @@
  *   poller say which payments completed, failed or are still open.
  */
 
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { atomicToUsd, usdToAtomic } from "./money.ts";
 import type { ArcNetwork } from "./networks.ts";
 import { type PayerDeps, quote } from "./payer.ts";
@@ -194,4 +197,28 @@ export function reconcile(runId: string, ledgerPath: string, settlementsPath: st
       "Gateway payment that is still open may not have left the balance yet. Reconcile after the " +
       "poller reports every payment completed or failed.",
   };
+}
+
+export interface RunIdentity {
+  readonly run_id: string;
+  readonly buyer: string;
+  readonly network: string;
+  readonly created_at: string;
+}
+
+/**
+ * The first run started after `run` by the same buyer on the same network, if any. Its opening
+ * balance is `run`'s closing balance: it was read before that run spent anything. Reading the
+ * live balance instead would charge the later run's calls to this one.
+ */
+export function nextRunManifest(runsDir: string, run: RunIdentity): RunIdentity | null {
+  let next: RunIdentity | null = null;
+  for (const entry of existsSync(runsDir) ? readdirSync(runsDir) : []) {
+    const path = join(runsDir, entry, "manifest.json");
+    if (entry === run.run_id || !existsSync(path)) continue;
+    const other = JSON.parse(readFileSync(path, "utf8")) as RunIdentity;
+    if (other.buyer !== run.buyer || other.network !== run.network || other.created_at <= run.created_at) continue;
+    if (!next || other.created_at < next.created_at) next = other;
+  }
+  return next;
 }

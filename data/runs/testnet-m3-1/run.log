@@ -1,0 +1,177 @@
+run testnet-m3-1: buyer 0x11874f92dEBb533a3cd4f796A1F15adD1306177B, Gateway balance $1.000000
+#23 mock-data mock-treasury_10y-01 rep 1: sent HTTP 200 paid $0.001000
+#47 mock-wrong-period mock-treasury_10y-01 rep 1: sent HTTP 200 paid $0.001000
+#21 mock-data mock-tenk_revenue-01 rep 1: sent HTTP 200 paid $0.001000
+#33 mock-fails-after-payment mock-tenk_revenue-01 rep 1: sent HTTP 500 paid $0.001000 (HTTP 500 after payment; not retried)
+#25 mock-fails-after-payment mock-fed_funds-01 rep 1: sent HTTP 500 paid $0.001000 (HTTP 500 after payment; not retried)
+#11 mock-answer mock-treasury_10y-01 rep 1: sent HTTP 200 paid $0.001000
+#15 mock-data mock-tenk_filing-01 rep 1: sent HTTP 200 paid $0.001000
+#19 mock-data mock-tenk_net_income-01 rep 1: sent HTTP 200 paid $0.001000
+#27 mock-fails-after-payment mock-tenk_filing-01 rep 1: sent HTTP 500 paid $0.001000 (HTTP 500 after payment; not retried)
+#1 mock-answer mock-fed_funds-01 rep 1: sent HTTP 200 paid $0.001000
+#43 mock-wrong-period mock-tenk_net_income-01 rep 1: sent HTTP 200 paid $0.001000
+#7 mock-answer mock-tenk_net_income-01 rep 1: sent HTTP 200 paid $0.001000
+#31 mock-fails-after-payment mock-tenk_net_income-01 rep 1: sent HTTP 500 paid $0.001000 (HTTP 500 after payment; not retried)
+#41 mock-wrong-period mock-tenk_filing-02 rep 1: sent HTTP 200 paid $0.001000
+#17 mock-data mock-tenk_filing-02 rep 1: sent HTTP 200 paid $0.001000
+#13 mock-data mock-fed_funds-01 rep 1: sent HTTP 200 paid $0.001000
+#35 mock-fails-after-payment mock-treasury_10y-01 rep 1: sent HTTP 500 paid $0.001000 (HTTP 500 after payment; not retried)
+#5 mock-answer mock-tenk_filing-02 rep 1: sent HTTP 200 paid $0.001000
+#37 mock-wrong-period mock-fed_funds-01 rep 1: sent HTTP 200 paid $0.001000
+#9 mock-answer mock-tenk_revenue-01 rep 1: sent HTTP 200 paid $0.001000
+#29 mock-fails-after-payment mock-tenk_filing-02 rep 1: sent HTTP 500 paid $0.001000 (HTTP 500 after payment; not retried)
+#45 mock-wrong-period mock-tenk_revenue-01 rep 1: sent HTTP 200 paid $0.001000
+#3 mock-answer mock-tenk_filing-01 rep 1: sent HTTP 200 paid $0.001000
+#39 mock-wrong-period mock-tenk_filing-01 rep 1: sent HTTP 200 paid $0.001000
+#16 mock-data mock-tenk_filing-01 rep 2: sent HTTP 200 paid $0.001000
+#2 mock-answer mock-fed_funds-01 rep 2: sent HTTP 200 paid $0.001000
+#44 mock-wrong-period mock-tenk_net_income-01 rep 2: sent HTTP 200 paid $0.001000
+#20 mock-data mock-tenk_net_income-01 rep 2: sent HTTP 200 paid $0.001000
+#30 mock-fails-after-payment mock-tenk_filing-02 rep 2: sent HTTP 500 paid $0.001000 (HTTP 500 after payment; not retried)
+#28 mock-fails-after-payment mock-tenk_filing-01 rep 2: sent HTTP 500 paid $0.001000 (HTTP 500 after payment; not retried)
+#6 mock-answer mock-tenk_filing-02 rep 2: sent HTTP 200 paid $0.001000
+#46 mock-wrong-period mock-tenk_revenue-01 rep 2: sent HTTP 200 paid $0.001000
+#14 mock-data mock-fed_funds-01 rep 2: sent HTTP 200 paid $0.001000
+#10 mock-answer mock-tenk_revenue-01 rep 2: sent HTTP 200 paid $0.001000
+#40 mock-wrong-period mock-tenk_filing-01 rep 2: sent HTTP 200 paid $0.001000
+#36 mock-fails-after-payment mock-treasury_10y-01 rep 2: sent HTTP 500 paid $0.001000 (HTTP 500 after payment; not retried)
+#24 mock-data mock-treasury_10y-01 rep 2: sent HTTP 200 paid $0.001000
+#4 mock-answer mock-tenk_filing-01 rep 2: sent HTTP 200 paid $0.001000
+#32 mock-fails-after-payment mock-tenk_net_income-01 rep 2: sent HTTP 500 paid $0.001000 (HTTP 500 after payment; not retried)
+#22 mock-data mock-tenk_revenue-01 rep 2: sent HTTP 200 paid $0.001000
+#42 mock-wrong-period mock-tenk_filing-02 rep 2: sent HTTP 200 paid $0.001000
+#38 mock-wrong-period mock-fed_funds-01 rep 2: sent HTTP 200 paid $0.001000
+#12 mock-answer mock-treasury_10y-01 rep 2: sent HTTP 200 paid $0.001000
+#34 mock-fails-after-payment mock-tenk_revenue-01 rep 2: sent HTTP 500 paid $0.001000 (HTTP 500 after payment; not retried)
+#18 mock-data mock-tenk_filing-02 rep 2: sent HTTP 200 paid $0.001000
+#8 mock-answer mock-tenk_net_income-01 rep 2: sent HTTP 200 paid $0.001000
+#26 mock-fails-after-payment mock-fed_funds-01 rep 2: sent HTTP 500 paid $0.001000 (HTTP 500 after payment; not retried)
+#48 mock-wrong-period mock-treasury_10y-01 rep 2: sent HTTP 200 paid $0.001000
+calls: 48 planned, 0 already recorded, 48 made now, 0 recorded as interrupted; by stage {"sent":48}; signed $0.048000 in all
+settlement: mock-data mock-treasury_10y-01 rep 1: received
+settlement: mock-wrong-period mock-treasury_10y-01 rep 1: received
+settlement: mock-data mock-tenk_revenue-01 rep 1: received
+settlement: mock-fails-after-payment mock-tenk_revenue-01 rep 1: received
+settlement: mock-fails-after-payment mock-fed_funds-01 rep 1: received
+settlement: mock-answer mock-treasury_10y-01 rep 1: received
+settlement: mock-data mock-tenk_filing-01 rep 1: received
+settlement: mock-data mock-tenk_net_income-01 rep 1: received
+settlement: mock-fails-after-payment mock-tenk_filing-01 rep 1: received
+settlement: mock-answer mock-fed_funds-01 rep 1: received
+settlement: mock-wrong-period mock-tenk_net_income-01 rep 1: received
+settlement: mock-answer mock-tenk_net_income-01 rep 1: received
+settlement: mock-fails-after-payment mock-tenk_net_income-01 rep 1: received
+settlement: mock-wrong-period mock-tenk_filing-02 rep 1: received
+settlement: mock-data mock-tenk_filing-02 rep 1: received
+settlement: mock-data mock-fed_funds-01 rep 1: received
+settlement: mock-fails-after-payment mock-treasury_10y-01 rep 1: received
+settlement: mock-answer mock-tenk_filing-02 rep 1: received
+settlement: mock-wrong-period mock-fed_funds-01 rep 1: received
+settlement: mock-answer mock-tenk_revenue-01 rep 1: received
+settlement: mock-fails-after-payment mock-tenk_filing-02 rep 1: received
+settlement: mock-wrong-period mock-tenk_revenue-01 rep 1: received
+settlement: mock-answer mock-tenk_filing-01 rep 1: received
+settlement: mock-wrong-period mock-tenk_filing-01 rep 1: received
+settlement: mock-data mock-tenk_filing-01 rep 2: received
+settlement: mock-answer mock-fed_funds-01 rep 2: received
+settlement: mock-wrong-period mock-tenk_net_income-01 rep 2: received
+settlement: mock-data mock-tenk_net_income-01 rep 2: received
+settlement: mock-fails-after-payment mock-tenk_filing-02 rep 2: received
+settlement: mock-fails-after-payment mock-tenk_filing-01 rep 2: received
+settlement: mock-answer mock-tenk_filing-02 rep 2: received
+settlement: mock-wrong-period mock-tenk_revenue-01 rep 2: received
+settlement: mock-data mock-fed_funds-01 rep 2: received
+settlement: mock-answer mock-tenk_revenue-01 rep 2: received
+settlement: mock-wrong-period mock-tenk_filing-01 rep 2: received
+settlement: mock-fails-after-payment mock-treasury_10y-01 rep 2: received
+settlement: mock-data mock-treasury_10y-01 rep 2: received
+settlement: mock-answer mock-tenk_filing-01 rep 2: received
+settlement: mock-fails-after-payment mock-tenk_net_income-01 rep 2: received
+settlement: mock-data mock-tenk_revenue-01 rep 2: received
+settlement: mock-wrong-period mock-tenk_filing-02 rep 2: received
+settlement: mock-wrong-period mock-fed_funds-01 rep 2: received
+settlement: mock-answer mock-treasury_10y-01 rep 2: received
+settlement: mock-fails-after-payment mock-tenk_revenue-01 rep 2: received
+settlement: mock-data mock-tenk_filing-02 rep 2: received
+settlement: mock-answer mock-tenk_net_income-01 rep 2: received
+settlement: mock-fails-after-payment mock-fed_funds-01 rep 2: received
+settlement: mock-wrong-period mock-treasury_10y-01 rep 2: received
+settlement: mock-answer mock-tenk_revenue-01 rep 1: batched
+settlement: mock-fails-after-payment mock-tenk_filing-02 rep 1: batched
+settlement: mock-wrong-period mock-tenk_revenue-01 rep 1: batched
+settlement: mock-answer mock-tenk_filing-01 rep 1: batched
+settlement: mock-wrong-period mock-tenk_filing-01 rep 1: batched
+settlement: mock-data mock-tenk_filing-01 rep 2: batched
+settlement: mock-answer mock-fed_funds-01 rep 2: batched
+settlement: mock-wrong-period mock-tenk_net_income-01 rep 2: batched
+settlement: mock-data mock-tenk_net_income-01 rep 2: batched
+settlement: mock-fails-after-payment mock-tenk_filing-02 rep 2: batched
+settlement: mock-fails-after-payment mock-tenk_filing-01 rep 2: batched
+settlement: mock-answer mock-tenk_filing-02 rep 2: batched
+settlement: mock-wrong-period mock-tenk_revenue-01 rep 2: batched
+settlement: mock-data mock-fed_funds-01 rep 2: batched
+settlement: mock-answer mock-tenk_revenue-01 rep 2: batched
+settlement: mock-wrong-period mock-tenk_filing-01 rep 2: batched
+settlement: mock-fails-after-payment mock-treasury_10y-01 rep 2: batched
+settlement: mock-data mock-treasury_10y-01 rep 2: batched
+settlement: mock-answer mock-tenk_filing-01 rep 2: batched
+settlement: mock-fails-after-payment mock-tenk_net_income-01 rep 2: batched
+settlement: mock-data mock-tenk_revenue-01 rep 2: batched
+settlement: mock-wrong-period mock-tenk_filing-02 rep 2: batched
+settlement: mock-wrong-period mock-fed_funds-01 rep 2: batched
+settlement: mock-answer mock-treasury_10y-01 rep 2: batched
+settlement: mock-fails-after-payment mock-tenk_revenue-01 rep 2: batched
+settlement: mock-data mock-tenk_filing-02 rep 2: batched
+settlement: mock-answer mock-tenk_net_income-01 rep 2: batched
+settlement: mock-fails-after-payment mock-fed_funds-01 rep 2: batched
+settlement: mock-wrong-period mock-treasury_10y-01 rep 2: batched
+settlement: mock-data mock-treasury_10y-01 rep 1: completed
+settlement: mock-wrong-period mock-treasury_10y-01 rep 1: completed
+settlement: mock-data mock-tenk_revenue-01 rep 1: completed
+settlement: mock-fails-after-payment mock-tenk_revenue-01 rep 1: completed
+settlement: mock-fails-after-payment mock-fed_funds-01 rep 1: completed
+settlement: mock-answer mock-treasury_10y-01 rep 1: completed
+settlement: mock-data mock-tenk_filing-01 rep 1: completed
+settlement: mock-data mock-tenk_net_income-01 rep 1: completed
+settlement: mock-fails-after-payment mock-tenk_filing-01 rep 1: completed
+settlement: mock-answer mock-fed_funds-01 rep 1: completed
+settlement: mock-wrong-period mock-tenk_net_income-01 rep 1: completed
+settlement: mock-answer mock-tenk_net_income-01 rep 1: completed
+settlement: mock-fails-after-payment mock-tenk_net_income-01 rep 1: completed
+settlement: mock-wrong-period mock-tenk_filing-02 rep 1: completed
+settlement: mock-data mock-tenk_filing-02 rep 1: completed
+settlement: mock-data mock-fed_funds-01 rep 1: completed
+settlement: mock-fails-after-payment mock-treasury_10y-01 rep 1: completed
+settlement: mock-answer mock-tenk_filing-02 rep 1: completed
+settlement: mock-wrong-period mock-fed_funds-01 rep 1: completed
+settlement: mock-answer mock-tenk_revenue-01 rep 1: completed
+settlement: mock-fails-after-payment mock-tenk_filing-02 rep 1: completed
+settlement: mock-wrong-period mock-tenk_revenue-01 rep 1: completed
+settlement: mock-answer mock-tenk_filing-01 rep 1: completed
+settlement: mock-wrong-period mock-tenk_filing-01 rep 1: completed
+settlement: mock-data mock-tenk_filing-01 rep 2: completed
+settlement: mock-answer mock-fed_funds-01 rep 2: completed
+settlement: mock-wrong-period mock-tenk_net_income-01 rep 2: completed
+settlement: mock-data mock-tenk_net_income-01 rep 2: completed
+settlement: mock-fails-after-payment mock-tenk_filing-02 rep 2: completed
+settlement: mock-fails-after-payment mock-tenk_filing-01 rep 2: completed
+settlement: mock-answer mock-tenk_filing-02 rep 2: completed
+settlement: mock-wrong-period mock-tenk_revenue-01 rep 2: completed
+settlement: mock-data mock-fed_funds-01 rep 2: completed
+settlement: mock-answer mock-tenk_revenue-01 rep 2: completed
+settlement: mock-wrong-period mock-tenk_filing-01 rep 2: completed
+settlement: mock-fails-after-payment mock-treasury_10y-01 rep 2: completed
+settlement: mock-data mock-treasury_10y-01 rep 2: completed
+settlement: mock-answer mock-tenk_filing-01 rep 2: completed
+settlement: mock-fails-after-payment mock-tenk_net_income-01 rep 2: completed
+settlement: mock-data mock-tenk_revenue-01 rep 2: completed
+settlement: mock-wrong-period mock-tenk_filing-02 rep 2: completed
+settlement: mock-wrong-period mock-fed_funds-01 rep 2: completed
+settlement: mock-answer mock-treasury_10y-01 rep 2: completed
+settlement: mock-fails-after-payment mock-tenk_revenue-01 rep 2: completed
+settlement: mock-data mock-tenk_filing-02 rep 2: completed
+settlement: mock-answer mock-tenk_net_income-01 rep 2: completed
+settlement: mock-fails-after-payment mock-fed_funds-01 rep 2: completed
+settlement: mock-wrong-period mock-treasury_10y-01 rep 2: completed
+settlements: 48 final, 0 still open
+reconciliation (Gateway): ledger paid $0.048000 (completed $0.048000, failed $0.000000, open $0.000000); balance $1.000000 → $0.952000, change $0.048000; difference $0.000000; pendingBatch $0.000000 → $0.000000

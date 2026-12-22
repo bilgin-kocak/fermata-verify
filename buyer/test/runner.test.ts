@@ -3,7 +3,7 @@
  * in-flight journal, settlement polling, reconciliation and the dry run.
  */
 
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { mockServices } from "../src/mock-adapters.ts";
 import { MOCK_SELLERS, neighbourValue } from "../src/mock-sellers.ts";
 import { planCalls, runOrder } from "../src/plan.ts";
-import { dryRun, reconcile } from "../src/reconcile.ts";
+import { dryRun, nextRunManifest, reconcile } from "../src/reconcile.ts";
 import { type CallRecord, readJsonl } from "../src/records.ts";
 import { runCalls, runPaths, type RunOptions } from "../src/runner.ts";
 import { sampled } from "../src/seed.ts";
@@ -302,5 +302,27 @@ describe("runCalls", () => {
     expect(report.over_run_cap).toBe(true);
     expect(harness.sent.filter((r) => r.paid)).toHaveLength(0);
     expect(harness.gateway.verifyCalls).toBe(0);
+  });
+});
+
+describe("nextRunManifest", () => {
+  it("finds the next run by the same buyer on the same network", () => {
+    const dir = mkdtempSync(join(tmpdir(), "fermata-runs-"));
+    try {
+      const write = (id: string, buyer: string, network: string, created_at: string) => {
+        mkdirSync(join(dir, id), { recursive: true });
+        writeFileSync(join(dir, id, "manifest.json"), JSON.stringify({ run_id: id, buyer, network, created_at }));
+      };
+      write("a", "0xB", "eip155:5042002", "2026-12-22T11:00:00.000Z");
+      write("b", "0xB", "eip155:5042002", "2026-12-22T11:30:00.000Z");
+      write("c", "0xB", "eip155:5042002", "2026-12-22T11:10:00.000Z");
+      write("other-buyer", "0xC", "eip155:5042002", "2026-12-22T11:05:00.000Z");
+      write("other-network", "0xB", "eip155:5042", "2026-12-22T11:05:00.000Z");
+      const run = { run_id: "a", buyer: "0xB", network: "eip155:5042002", created_at: "2026-12-22T11:00:00.000Z" };
+      expect(nextRunManifest(dir, run)?.run_id).toBe("c");
+      expect(nextRunManifest(dir, { ...run, run_id: "b", created_at: "2026-12-22T11:30:00.000Z" })).toBeNull();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

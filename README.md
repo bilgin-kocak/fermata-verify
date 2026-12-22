@@ -14,10 +14,10 @@ How it will work:
    record for every call, TLSNotary proofs for a random sample of calls committed in advance, and an
    anchor of the run on Arc.
 
-> **Status: M3 in progress.** 9 services are picked, 100 hidden questions with their keys are frozen
-> in `data/freeze.json`, and the buyer is built and tested against mock sellers. No services have
-> been scored, no real payments made, and no results published. The table below is kept up to date
-> as milestones land.
+> **Status: M3 at its checkpoint.** 9 services are picked, 100 hidden questions with their keys are
+> frozen in `data/freeze.json`, and the buyer has paid mock sellers on Arc testnet and reconciled
+> to the cent. No real services have been scored, no mainnet payments made, and no results
+> published. The table below is kept up to date as milestones land.
 
 ## What's real vs planned
 
@@ -29,7 +29,7 @@ How it will work:
 | Discovery of candidate services on Arc: catalog search, unpaid 402 probes, suggested classes | Real (M1), tested | `buyer/src/discover.ts`, [`data/candidates.md`](data/candidates.md), `data/candidates.csv` |
 | Shortlist: 9 services (3 answer, 6 data) and the families each claims, picked by a person | Real (M1), validated | [`config/services.yaml`](config/services.yaml) |
 | 100 hidden questions and keys from SEC EDGAR and FRED, deterministic checker, protocol frozen before any paid call | Real (M2), tested | `bench/`, [`docs/PROTOCOL.md`](docs/PROTOCOL.md), [`data/freeze.json`](data/freeze.json) |
-| Buyer with caps, ledger and settlement poller, tested on Arc testnet against mock sellers | Built (M3), tested offline against mock sellers; the Arc testnet run is next | `buyer/` |
+| Buyer with caps, ledger and settlement poller, tested on Arc testnet against mock sellers | Real (M3), tested offline and on Arc testnet | `buyer/`, `data/runs/testnet-m3-*` |
 | TLSNotary proofs for a committed sample of paid calls | Planned (M4) | `attest/` |
 | Real adapters and the first mainnet run | Planned (M5), needs approval of the budget | `buyer/` |
 | Scoring and analysis | Planned (M6) | `bench/` |

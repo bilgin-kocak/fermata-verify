@@ -31,7 +31,7 @@ import { mockServices } from "./mock-adapters.ts";
 import { MOCK_SELLERS } from "./mock-sellers.ts";
 import { atomicToUsd, usdToAtomic } from "./money.ts";
 import { createPaymentSigner } from "./payer.ts";
-import { dryRun, formatDryRun, reconcile } from "./reconcile.ts";
+import { dryRun, formatDryRun, nextRunManifest, reconcile } from "./reconcile.ts";
 import { loadProtocol, type Question, readJsonl } from "./records.ts";
 import { runCalls, runPaths, type RunService } from "./runner.ts";
 import { commitment, parseSeedHex } from "./seed.ts";
@@ -119,9 +119,14 @@ async function poll(config: BuyerConfig, runDir: string, rounds: number, interva
 
 async function reconcileRun(config: BuyerConfig, runDir: string, runId: string): Promise<void> {
   const manifest = JSON.parse(readFileSync(join(runDir, "manifest.json"), "utf8")) as Manifest;
-  const after = await readBalances(manifest.buyer, settlementDeps(config));
+  // Reading the live balance after a later run has spent would charge that run's calls to this
+  // one. Deposits or withdrawals between runs still show as a difference.
+  const next = nextRunManifest(join(DATA_DIR, "runs"), manifest) as Manifest | null;
+  const after = next ? deserialize(next.balances_before) : await readBalances(manifest.buyer, settlementDeps(config));
+  const afterSource = next ? `the opening balance of run ${next.run_id}, the next run by this buyer` : "read at reconciliation";
   const report = reconcile(runId, join(runDir, "calls.jsonl"), join(runDir, "settlements.jsonl"), deserialize(manifest.balances_before), after);
-  writeJson(join(runDir, "reconciliation.json"), { ...report, balances_after: serialize(after) });
+  writeJson(join(runDir, "reconciliation.json"), { ...report, balances_after: serialize(after), balances_after_source: afterSource });
+  console.log(`balance after: ${afterSource}`);
   const g = report.gateway;
   console.log(
     `reconciliation (Gateway): ledger paid $${g.ledger_paid_usd} (completed $${g.completed_usd}, failed $${g.failed_usd}, open $${g.open_usd}); ` +

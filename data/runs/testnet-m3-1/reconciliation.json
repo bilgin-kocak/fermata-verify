@@ -1,0 +1,48 @@
+{
+  "run_id": "testnet-m3-1",
+  "calls": 48,
+  "by_stage": {
+    "sent": 48
+  },
+  "by_settlement": {
+    "completed": 48
+  },
+  "gateway": {
+    "ledger_paid_usd": "0.048000",
+    "completed_usd": "0.048000",
+    "failed_usd": "0.000000",
+    "open_usd": "0.000000",
+    "balance_before_usd": "1.000000",
+    "balance_after_usd": "0.952000",
+    "balance_change_usd": "0.048000",
+    "difference_usd": "0.000000",
+    "pending_batch_before_usd": "0.000000",
+    "pending_batch_after_usd": "0.000000"
+  },
+  "vanilla": {
+    "ledger_paid_usd": "0.000000",
+    "completed_usd": "0.000000",
+    "failed_usd": "0.000000",
+    "open_usd": "0.000000",
+    "balance_before_usd": "18.996425",
+    "balance_after_usd": "18.996425",
+    "balance_change_usd": "0.000000",
+    "difference_usd": "0.000000"
+  },
+  "before_read_at": "2026-12-22T11:26:46.338Z",
+  "after_read_at": "2026-12-22T11:29:58.752Z",
+  "note": "The wallet balance also moves with gas, deposits and withdrawals made during the run, and a Gateway payment that is still open may not have left the balance yet. Reconcile after the poller reports every payment completed or failed.",
+  "balances_after": {
+    "gateway_usd": "0.952000",
+    "pending_batch_usd": "0.000000",
+    "wallet_usd": "18.996425",
+    "gateway_raw": {
+      "domain": 26,
+      "depositor": "0x11874f92dEBb533a3cd4f796A1F15adD1306177B",
+      "balance": "0.952000",
+      "pendingBatch": "0"
+    },
+    "read_at": "2026-12-22T11:29:58.752Z"
+  },
+  "balances_after_source": "the opening balance of run testnet-m3-2, the next run by this buyer"
+}

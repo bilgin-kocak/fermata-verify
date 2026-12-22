@@ -1,0 +1,85 @@
+{
+  "run_id": "testnet-m3-1",
+  "kind": "mock",
+  "network": "eip155:5042002",
+  "services": [
+    {
+      "id": "mock-answer",
+      "endpoint": "http://127.0.0.1:4021/answer",
+      "rail": "gateway",
+      "families": [
+        "tenk_revenue",
+        "tenk_net_income",
+        "tenk_filing",
+        "cpi_12m",
+        "mortgage_30y",
+        "treasury_10y",
+        "fed_funds"
+      ]
+    },
+    {
+      "id": "mock-data",
+      "endpoint": "http://127.0.0.1:4021/data",
+      "rail": "gateway",
+      "families": [
+        "tenk_revenue",
+        "tenk_net_income",
+        "tenk_filing",
+        "cpi_12m",
+        "mortgage_30y",
+        "treasury_10y",
+        "fed_funds"
+      ]
+    },
+    {
+      "id": "mock-fails-after-payment",
+      "endpoint": "http://127.0.0.1:4021/fails-after-payment",
+      "rail": "gateway",
+      "families": [
+        "tenk_revenue",
+        "tenk_net_income",
+        "tenk_filing",
+        "cpi_12m",
+        "mortgage_30y",
+        "treasury_10y",
+        "fed_funds"
+      ]
+    },
+    {
+      "id": "mock-wrong-period",
+      "endpoint": "http://127.0.0.1:4021/wrong-period",
+      "rail": "gateway",
+      "families": [
+        "tenk_revenue",
+        "tenk_net_income",
+        "tenk_filing",
+        "cpi_12m",
+        "mortgage_30y",
+        "treasury_10y",
+        "fed_funds"
+      ]
+    }
+  ],
+  "questions_file": "buyer/fixtures/mock/questions.jsonl",
+  "questions_sha256": "5c7fcdff03b4f9cea28187be79ea77a366308bcd97ad0e4b11d913036457e8e3",
+  "repetitions": 2,
+  "k": 10,
+  "max_concurrent_per_service": 2,
+  "max_price_usd": "0.010000",
+  "max_total_usd": "0.100000",
+  "seed_sha256": "ec2e613d30f096a2550739f47a5e55f06367863920fedd548374c8a952abd5b6",
+  "buyer": "0x11874f92dEBb533a3cd4f796A1F15adD1306177B",
+  "created_at": "2026-12-22T11:26:46.339Z",
+  "balances_before": {
+    "gateway_usd": "1.000000",
+    "pending_batch_usd": "0.000000",
+    "wallet_usd": "18.996425",
+    "gateway_raw": {
+      "domain": 26,
+      "depositor": "0x11874f92dEBb533a3cd4f796A1F15adD1306177B",
+      "balance": "1.000000",
+      "pendingBatch": "0"
+    },
+    "read_at": "2026-12-22T11:26:46.338Z"
+  }
+}

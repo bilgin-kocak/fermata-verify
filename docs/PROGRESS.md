@@ -100,10 +100,10 @@ One short entry per milestone.
 - No payments, deployments or publication. The only requests were the 121 above, to free public
   sources.
 
-## M3: Buyer on testnet (2026-12-22, in progress)
+## M3: Buyer on testnet (2026-12-22)
 
-Built and tested offline. The Arc testnet run is next: it waits for testnet USDC on the buyer
-address.
+Built, tested offline, then run on Arc testnet against the four mock sellers through Circle's
+testnet facilitator.
 
 - **Payer** (`buyer/src/payer.ts`, `budget.ts`): our own flow on the SDK's signing schemes, not
   `GatewayClient.pay()` (PORTING_NOTES row 38). The flow, one call at a time:
@@ -134,14 +134,40 @@ address.
   answer from six made-up fixture questions (`buyer/fixtures/mock/`), never the benchmark's.
 - **Scoring** (`fermata-bench score`): runs the frozen checker on each paid reply and writes
   `scored.jsonl`. Calls without a paid reply are `no_answer`.
-- **Tests:** 103 TypeScript and 140 Python, all offline.
+- **Tests:** 106 TypeScript and 140 Python, all offline.
   - The mock sellers run behind the real middleware, with a local stand-in for the Gateway API.
     The stand-in checks each EIP-712 signature and refuses a nonce it has already settled.
   - Covered: caps refused before signing, one paid send even when the connection drops,
     fails-after-payment recorded as paid and failed, resume, the in-flight journal, a changed
     plan refused, polling to completed and failed, reconciliation, and the dry run from the
     command line.
-- **Testnet so far:** buyer and seller keys made for Arc testnet only (`data/private/testnet/`,
-  gitignored). The mock sellers were served against Circle's real testnet facilitator, and a dry
-  run read their quotes there: 48 calls at $0.001, $0.048 in all. Nothing was signed.
-- No mainnet use, no payments, nothing published.
+- **Arc testnet:**
+  - Buyer and seller keys were made for Arc testnet only (`data/private/testnet/`, gitignored).
+    The operator funded the buyer with 20 testnet USDC from the Circle faucet.
+  - `wallet.ts deposit 1` put 1 USDC into Gateway. Gas for the approval and the deposit was
+    0.003575 USDC.
+  - The dry run read the four quotes from the real facilitator: 48 calls at $0.001.
+  - Run `testnet-m3-1` (6 fixture questions × 4 mocks × 2 reps, caps $0.01 a call and $0.10 a
+    run) made 48 paid calls, each sent once.
+    - Results: 36 HTTP 200 and 12 HTTP 500 from fails-after-payment, all 12 paid.
+    - Latency was 0.14 to 0.51 s a call. All calls used batching version 2.
+  - Every payment reached `completed`, in one onchain batch transaction to the GatewayWallet
+    (receipt status 1).
+  - **What `transaction` is:** the Gateway transfer id (row 12).
+  - **Reconciliation:** the ledger's $0.048 matched the Gateway balance change, $1.000 to $0.952,
+    to the cent. The seller's Gateway balance shows the same $0.048.
+  - A resume of the finished run made no calls.
+  - Run `testnet-m3-2` (4 calls) showed two more things:
+    - The payer is charged at settlement, before batching. `pendingBatch` is the recipient's
+      incoming amount (row 43).
+    - A batch can take 15 minutes (row 45). It also reconciled to the cent.
+  - **Scoring** with the fixture keys gave the expected results:
+    - answer and data: 12 of 12 correct;
+    - fails-after-payment: 12 `no_answer`;
+    - wrong-period: 12 `wrong`, all flagged `wrong_period` with the neighbouring period.
+  - The run folders are in `data/runs/`: ledger, settlements, reconciliation, scored calls and
+    manifest. Reply text and bodies stay in `data/private/runs/`.
+- **Fixed during the testnet run:** reconciling run 1 again after run 2 read the live balance,
+  which already included run 2's spending. A run's closing balance is now the next run's opening
+  balance (row 45). Both runs reconcile to zero.
+- Testnet only. No mainnet use and nothing published.
