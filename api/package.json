@@ -1,0 +1,24 @@
+{
+  "name": "@fermata-verify/api",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Read-only HTTP API and MCP server over published Fermata Verify results",
+  "scripts": {
+    "start": "node src/server.ts",
+    "mcp": "node src/stdio.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.13",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "hono": "4.13.28",
+    "zod": "4.6.7"
+  }
+}
