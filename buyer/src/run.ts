@@ -301,8 +301,13 @@ async function main(argv: string[]): Promise<void> {
       const out = join(DRY_RUNS_DIR, `${stamp}.json`);
       const privateOut = join(PRIVATE_DRY_RUNS_DIR, `${stamp}.json`);
       writeJson(privateOut, full);
-      writeJson(out, { ...full, services: report.services.map(publicQuote) });
-      console.log(`\nwrote ${out.slice(REPO_DIR.length + 1)} (quotes) and ${privateOut.slice(REPO_DIR.length + 1)} (full challenges)`);
+      if (kind === "benchmark") {
+        // A pilot's quotes stay private with it: only the benchmark's estimate is public.
+        writeJson(out, { ...full, services: report.services.map(publicQuote) });
+        console.log(`\nwrote ${out.slice(REPO_DIR.length + 1)} (quotes) and ${privateOut.slice(REPO_DIR.length + 1)} (full challenges)`);
+      } else {
+        console.log(`\nwrote ${privateOut.slice(REPO_DIR.length + 1)}`);
+      }
     }
     return;
   }

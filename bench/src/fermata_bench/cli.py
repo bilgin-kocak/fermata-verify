@@ -5,6 +5,7 @@
     uv run fermata-bench fetch --part sec --into DIR    # needs SEC_USER_AGENT, or
         --sec-agent-from-network-secret where a network secret sets the header
     uv run fermata-bench build --sources DIR
+    uv run fermata-bench pilot --sources DIR          # pilot questions outside the frozen set
     uv run fermata-bench freeze
     uv run fermata-bench amend --reason "..."
     uv run fermata-bench verify-freeze
@@ -18,7 +19,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import build as builder, exclusions, freeze, paths, score as scoring, seed as seeds, sources
+from . import build as builder, exclusions, freeze, paths, pilot, score as scoring, seed as seeds, sources
 
 
 def cmd_seed(_: argparse.Namespace) -> int:
@@ -52,6 +53,13 @@ def cmd_build(args: argparse.Namespace) -> int:
     print(json.dumps({"counts": report["counts"], "tenk_candidates": report["tenk_candidates"],
                       "tenk_dropped": report["tenk_dropped"], "cpi": report["macro"]["CPI"]["note"],
                       "sha256": hashes}, indent=2))
+    return 0
+
+
+def cmd_pilot(args: argparse.Namespace) -> int:
+    out = paths.PRIVATE / "pilot"
+    counts = pilot.build_pilot(sources.Snapshot(Path(args.sources)), paths.QUESTIONS, out)
+    print(f"wrote {out}: " + ", ".join(f"{name} {n}" for name, n in counts.items()))
     return 0
 
 
@@ -102,6 +110,9 @@ def main(argv: list[str] | None = None) -> int:
     build = sub.add_parser("build", help="build questions and keys from a snapshot")
     build.add_argument("--sources", required=True, help="snapshot folder")
     build.set_defaults(run=cmd_build)
+    pilot_cmd = sub.add_parser("pilot", help="build pilot questions outside the frozen set")
+    pilot_cmd.add_argument("--sources", required=True, help="snapshot folder")
+    pilot_cmd.set_defaults(run=cmd_pilot)
     sub.add_parser("freeze", help="write data/freeze.json").set_defaults(run=cmd_freeze)
     amend = sub.add_parser("amend", help="record the frozen files that changed, with the reason")
     amend.add_argument("--reason", required=True, help="why, as stated in docs/PROTOCOL.md")
@@ -116,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         return args.run(args)
-    except (sources.SourceError, builder.BuildError, freeze.FreezeError, scoring.ScoreError, FileExistsError) as error:
+    except (sources.SourceError, builder.BuildError, freeze.FreezeError, pilot.PilotError, scoring.ScoreError, FileExistsError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
 
