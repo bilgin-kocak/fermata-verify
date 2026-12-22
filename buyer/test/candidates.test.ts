@@ -12,7 +12,7 @@ import {
   usd,
 } from "../src/candidates.ts";
 import { classify } from "../src/classify.ts";
-import { csvField, toCsv } from "../src/csv.ts";
+import { csvField, parseCsv, parseCsvRecords, toCsv } from "../src/csv.ts";
 import { type ArcOption, arcOptions } from "../src/discovery.ts";
 import { NETWORKS } from "../src/networks.ts";
 import type { ProbeResult } from "../src/probe.ts";
@@ -122,6 +122,16 @@ describe("csv", () => {
     expect(csvField(null)).toBe("");
     expect(csvField(false)).toBe("false");
     expect(toCsv(["a", "b"], [{ a: 1, b: "x,y" }])).toBe('a,b\r\n1,"x,y"\r\n');
+  });
+
+  it("reads back what it writes", () => {
+    const rows = [
+      { a: "plain", b: 'say "hi", ok' },
+      { a: "two\nlines", b: "" },
+    ];
+    expect(parseCsvRecords(toCsv(["a", "b"], rows))).toEqual(rows);
+    expect(parseCsv("x,y\ny,z")).toEqual([["x", "y"], ["y", "z"]]);
+    expect(() => parseCsv('"open')).toThrow("inside a quoted field");
   });
 });
 

@@ -127,8 +127,8 @@ is recorded here.
   spend then reconciles against the wallet's USDC balance and the Arc transfer logs, not the
   Gateway balance. M1 count, over the 45 relevant listings: 36 Gateway only (18 answer, 18 data)
   and 9 vanilla only (2 answer, 7 data: SqueezeOS, LoneStarOracle, anchor-x402). The only listing
-  for `mortgage_30y` is vanilla (SqueezeOS FRED). Shortlisting any vanilla service means M3 needs
-  both rails.
+  for `mortgage_30y` is vanilla (SqueezeOS FRED). The shortlist (`config/services.yaml`) keeps it,
+  so **M3 needs both rails**: 8 services on Gateway and 1 on vanilla.
 - **B. What `transaction` from `pay()` is.** See row 12; resolve in M3.
 - **C. Our pay flow or `GatewayClient.pay()`.** Row 11 explains why M3 plans its own flow around
   `BatchEvmScheme`, keeping `GatewayClient` for `deposit`, `getBalances`, `supports` and the transfer

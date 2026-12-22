@@ -43,5 +43,14 @@ One short entry per milestone.
   and v2 402 parsing, probe bodies, per-provider concurrency, classification, CSV escaping and the
   snapshot round trip. Python hygiene tests: 18, now also checking that discovery snapshots stay
   ignored and the candidate files stay committable.
+- **Checkpoint:** the suggested shortlist was approved in chat and written to
+  `config/services.yaml`. It has 9 services:
+  - 3 answer services: Perplexity and Airscale via Orthogonal, and Exa via AIsa.
+  - 6 data services: Financial Datasets via Orthogonal for income statements, SEC filings, CPI,
+    the Treasury yield curve and central-bank rates, plus SqueezeOS's FRED series.
+
+  Every family has at least one data service. `mortgage_30y` has only SqueezeOS, which is also
+  the only vanilla-rail service. `buyer/src/services.ts` validates the file, and a test checks
+  each entry against `data/candidates.csv`.
 - Probing took three passes while the probe was being fixed (46, 46 and 45 unpaid requests), plus
   5 unpaid requests by hand to diagnose failures. No payments, no deployments, nothing published.

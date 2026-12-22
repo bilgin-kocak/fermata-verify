@@ -1,0 +1,127 @@
+# The services Fermata Verify scores, and the question families each one claims to cover.
+#
+# Picked at the M1 checkpoint on 2026-12-22: the 9 services suggested in data/candidates.md,
+# approved in chat. `id` is the candidate id from data/candidates.csv; the listing facts below
+# (provider, method, url, rail, listed price) were copied from it and a test checks they still
+# match. Answer services take a natural-language question, so they claim every family. Data
+# services claim only the families their endpoint serves.
+#
+# Listed prices are what the catalog said on 2026-12-22. The price actually paid is read from
+# each call's 402 before signing, and calls above MAX_PRICE_USD are refused.
+
+version: 1
+network: eip155:5042
+
+services:
+  # --- Answer services ---------------------------------------------------------------------
+  - id: c-f7fd7f97
+    name: Perplexity search (via Orthogonal)
+    provider: Orthogonal
+    source: Perplexity
+    class: answer
+    method: POST
+    url: https://np.orthogonal.com/anyapi/v1/run/perplexity.search
+    rail: gateway
+    listed_price_usd: "0.010856"
+    docs: https://getanyapi.com/docs
+    families: [tenk_revenue, tenk_net_income, tenk_filing, cpi_12m, mortgage_30y, treasury_10y, fed_funds]
+
+  - id: c-f5855c0d
+    name: Exa answer (via AIsa)
+    provider: AIsa API
+    source: Exa
+    class: answer
+    method: POST
+    url: https://api.aisa.one/apis/v2/exa/answer
+    rail: gateway
+    # Exactly the default per-call cap of $0.10: allowed, with no headroom.
+    listed_price_usd: "0.1"
+    docs: https://aisa.one/docs/api-reference
+    families: [tenk_revenue, tenk_net_income, tenk_filing, cpi_12m, mortgage_30y, treasury_10y, fed_funds]
+
+  - id: c-0a40a7a5
+    name: Airscale airsearch (via Orthogonal)
+    provider: Orthogonal
+    source: Airscale
+    class: answer
+    method: POST
+    url: https://np.orthogonal.com/airscale/v1/airsearch
+    rail: gateway
+    listed_price_usd: "0.002044"
+    docs: https://docs.airscale.io/
+    families: [tenk_revenue, tenk_net_income, tenk_filing, cpi_12m, mortgage_30y, treasury_10y, fed_funds]
+
+  # --- Data services -----------------------------------------------------------------------
+  - id: c-80140fc1
+    name: Income statements (Financial Datasets via Orthogonal)
+    provider: Orthogonal
+    source: Financial Datasets
+    class: data
+    method: GET
+    url: https://np.orthogonal.com/financial-datasets/financials/income-statements
+    rail: gateway
+    listed_price_usd: "0.025"
+    docs: https://docs.financialdatasets.ai/
+    families: [tenk_revenue, tenk_net_income]
+
+  - id: c-61a74007
+    name: SEC filings (Financial Datasets via Orthogonal)
+    provider: Orthogonal
+    source: Financial Datasets
+    class: data
+    method: GET
+    url: https://np.orthogonal.com/financial-datasets/filings
+    rail: gateway
+    listed_price_usd: "0.025"
+    docs: https://docs.financialdatasets.ai/
+    families: [tenk_filing]
+
+  - id: c-8ed1ecc8
+    name: US CPI (Financial Datasets via Orthogonal)
+    provider: Orthogonal
+    source: Financial Datasets
+    class: data
+    method: GET
+    url: https://np.orthogonal.com/financial-datasets/macro/inflation
+    rail: gateway
+    listed_price_usd: "0.025"
+    docs: https://docs.financialdatasets.ai/
+    families: [cpi_12m]
+
+  - id: c-855c3bfc
+    name: Treasury yield curve (Financial Datasets via Orthogonal)
+    provider: Orthogonal
+    source: Financial Datasets
+    class: data
+    method: GET
+    url: https://np.orthogonal.com/financial-datasets/macro/yield-curve
+    rail: gateway
+    listed_price_usd: "0.025"
+    docs: https://docs.financialdatasets.ai/
+    families: [treasury_10y]
+
+  - id: c-f07da905
+    name: Central-bank interest rates (Financial Datasets via Orthogonal)
+    provider: Orthogonal
+    source: Financial Datasets
+    class: data
+    method: GET
+    url: https://np.orthogonal.com/financial-datasets/macro/interest-rates
+    rail: gateway
+    listed_price_usd: "0.025"
+    docs: https://docs.financialdatasets.ai/
+    families: [fed_funds]
+
+  - id: c-03cdf0a3
+    name: FRED series (SqueezeOS)
+    provider: SqueezeOS
+    source: FRED
+    class: data
+    method: GET
+    url: https://squeezeos.scriptmasterlabs.com/api/fred/series/{series_id}
+    # The only vanilla-rail service: an onchain EIP-3009 transfer from the buyer wallet, not
+    # Gateway. Also the only source for mortgage_30y. See PORTING_NOTES open question A.
+    rail: vanilla
+    listed_price_usd: "0.001"
+    docs: https://squeezeos.scriptmasterlabs.com/
+    families: [cpi_12m, mortgage_30y, treasury_10y, fed_funds]
