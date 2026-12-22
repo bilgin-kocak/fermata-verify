@@ -42,22 +42,26 @@ function cap(env: Env, name: string, fallback: string): bigint {
 }
 
 export function loadConfig(env: Env = process.env): BuyerConfig {
-  const chain = value(env, "FERMATA_CHAIN") ?? DEFAULT_CHAIN;
-  if (!isChainName(chain)) {
-    throw new Error(`FERMATA_CHAIN must be "arcTestnet" or "arc", got ${JSON.stringify(chain)}`);
-  }
-  const network = NETWORKS[chain];
+  const { network, rpcUrl } = loadNetwork(env);
   if (network.mainnet && value(env, "FERMATA_ALLOW_MAINNET") !== "yes") {
     throw new Error(
       'Refusing Arc mainnet: set FERMATA_ALLOW_MAINNET=yes only after the run budget is approved.',
     );
   }
+  return { network, rpcUrl, ...loadCaps(env) };
+}
 
-  return {
-    network,
-    rpcUrl: value(env, "ARC_RPC_URL") ?? network.rpcUrl,
-    ...loadCaps(env),
-  };
+/**
+ * The network FERMATA_CHAIN picks and its RPC, without the mainnet guard: only for commands that
+ * sign and spend nothing (reading balances, printing an address, making a key).
+ */
+export function loadNetwork(env: Env = process.env): { readonly network: ArcNetwork; readonly rpcUrl: string } {
+  const chain = value(env, "FERMATA_CHAIN") ?? DEFAULT_CHAIN;
+  if (!isChainName(chain)) {
+    throw new Error(`FERMATA_CHAIN must be "arcTestnet" or "arc", got ${JSON.stringify(chain)}`);
+  }
+  const network = NETWORKS[chain];
+  return { network, rpcUrl: value(env, "ARC_RPC_URL") ?? network.rpcUrl };
 }
 
 export interface SpendingCaps {

@@ -10,9 +10,9 @@
   },
   "scripts": {
     "discover": "node --max-http-header-size=65536 src/discover.ts",
-    "run": "node --max-http-header-size=65536 src/run.ts",
+    "run": "node --env-file-if-exists=../.env --max-http-header-size=65536 src/run.ts",
     "mock-sellers": "node src/serve-mocks.ts",
-    "wallet": "node src/wallet.ts",
+    "wallet": "node --env-file-if-exists=../.env src/wallet.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
