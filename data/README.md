@@ -5,10 +5,18 @@
   than 32,000 characters are cut, with a marker.
 - `candidates.md`: the relevant candidates from the CSV as a readable table, for the shortlist.
 
+- `freeze.json` (M2): the SHA-256 of the hidden questions and keys, the protocol, its parameters,
+  the shortlist, the checker and the builder, written before any paid call. A change after that is
+  an appended amendment. `uv run fermata-bench verify-freeze` checks it, and CI checks the public
+  files.
+
 - `runs/`: ledgers and call records of runs in progress, one JSON line per call. They hold hashes
   of response bodies, never the bodies themselves.
 - `published/<run_id>/`: what a published run contains (M8).
 - `private/`: **gitignored.** Discovery snapshots (`private/discovery/`, a cache for
-  `discover --from`), response bodies, answer keys before publication, TLSNotary
-  presentations and the sampling seed. Provider data may be licensed, so full evidence goes only
+  `discover --from`), the secret seed (`seed.hex`), the source snapshots the questions were built
+  from (`sources/<time>/`, with a manifest of every response's hash), the hidden questions and
+  keys (`questions.jsonl`, `keys.jsonl`, `build.json`), response bodies and TLSNotary
+  presentations. These files exist only where they were made: keep a copy, because the freeze
+  commits to their hashes and the run needs them. Provider data may be licensed, so full evidence goes only
   privately to the provider concerned, on request or in a dispute.

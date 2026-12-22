@@ -6,6 +6,9 @@ license = "Apache-2.0"
 requires-python = ">=3.12"
 dependencies = []
 
+[project.scripts]
+fermata-bench = "fermata_bench.cli:main"
+
 [build-system]
 requires = ["hatchling>=1.33"]
 build-backend = "hatchling.build"

@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "about": "Protocol parameters for the first Fermata Verify run. docs/PROTOCOL.md states the same in words; tests check that the code agrees with this file. Frozen by data/freeze.json.",
+  "seed_sha256": "52ff84cf6231baea7dc44606f7b9852b918699e3a8daac931c37c44a222c84c9",
+  "window": ["2019-01-01", "2026-11-30"],
+  "families": {
+    "tenk_revenue": {
+      "questions": 20, "split_a": 12, "split_b": 8,
+      "unit": "USD millions", "tolerance": {"rel": 0.005},
+      "key_source": "SEC XBRL companyfacts, as first reported in the fiscal year's own 10-K"
+    },
+    "tenk_net_income": {
+      "questions": 20, "split_a": 12, "split_b": 8,
+      "unit": "USD millions", "tolerance": {"rel": 0.005},
+      "key_source": "SEC XBRL companyfacts (us-gaap:NetIncomeLoss), as first reported in the fiscal year's own 10-K"
+    },
+    "tenk_filing": {
+      "questions": 20, "split_a": 12, "split_b": 8,
+      "asks": {
+        "filing_date": {"questions": 10, "split_a": 6, "split_b": 4, "unit": "ISO date", "match": "date"},
+        "accession": {"questions": 10, "split_a": 6, "split_b": 4, "unit": "accession number", "match": "accession"}
+      },
+      "key_source": "EDGAR submissions API, the original Form 10-K for the fiscal year"
+    },
+    "cpi_12m": {
+      "questions": 10, "split_a": 6, "split_b": 4,
+      "unit": "percent", "tolerance": {"abs": 0.05},
+      "key_source": "BLS CPI-U CUUR0000SA0, or FRED's CPIAUCNS mirror of it if the BLS API refuses; 12-month change computed from the index, rounded half up to 0.1"
+    },
+    "mortgage_30y": {
+      "questions": 10, "split_a": 6, "split_b": 4,
+      "unit": "percent", "tolerance": {"abs": 0.005},
+      "key_source": "Freddie Mac PMMS via FRED MORTGAGE30US"
+    },
+    "treasury_10y": {
+      "questions": 10, "split_a": 6, "split_b": 4,
+      "unit": "percent", "tolerance": {"abs": 0.015},
+      "key_source": "Federal Reserve H.15 via FRED DGS10"
+    },
+    "fed_funds": {
+      "questions": 10, "split_a": 6, "split_b": 4,
+      "unit": "percent", "tolerance": {"abs": 0.005},
+      "key_source": "Federal Reserve H.15 via FRED FEDFUNDS"
+    }
+  },
+  "splits": {
+    "A": {"role": "scoring", "questions": 60},
+    "B": {"role": "confirmation", "questions": 40}
+  },
+  "services": "config/services.yaml",
+  "repetitions": 2,
+  "caps_usd": {"per_call": "0.10", "per_run": "60"},
+  "max_concurrent_per_service": 2,
+  "order": "repetition 1 of every call before repetition 2; within a repetition, ascending sha256(\"fermata-verify/order/v1\\0\" || seed || n as big-endian u32)",
+  "pre_payment_attempts": 4,
+  "sampling": {
+    "k": 10,
+    "rule": "call n (1-based, in the run's call plan sorted by service_id, question_id, rep) is sampled when the first 4 bytes of sha256(seed || n as big-endian u32), read as a big-endian u32, are a multiple of k"
+  },
+  "recommendation": {
+    "split": "A",
+    "min_accuracy": 0.95,
+    "rank_qualifying_by": ["cost_per_correct_usd asc", "accuracy desc", "median_latency_s asc", "service_id asc"],
+    "rank_others_by": ["accuracy desc", "cost_per_correct_usd asc", "median_latency_s asc", "service_id asc"],
+    "pick": "rank 1",
+    "runner_up": "rank 2",
+    "confirm_on": "B",
+    "confirmed_if": "the same ranking, applied to the split-B results of the pick and the runner-up, ranks the pick first"
+  },
+  "answer_kinds": {"USD millions": "number", "percent": "number", "ISO date": "date", "accession number": "accession"},
+  "format_instructions": {
+    "number": "End your reply with one final line in exactly this form:\nANSWER: <number>\nWrite the number in the unit the question asks for, without commas, currency symbols or percent signs. If you cannot determine the answer, end with: ANSWER: unknown",
+    "date": "End your reply with one final line in exactly this form:\nANSWER: <YYYY-MM-DD>\nIf you cannot determine the answer, end with: ANSWER: unknown",
+    "accession": "End your reply with one final line in exactly this form:\nANSWER: <accession number, as NNNNNNNNNN-YY-NNNNNN>\nIf you cannot determine the answer, end with: ANSWER: unknown"
+  }
+}

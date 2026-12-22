@@ -13,3 +13,13 @@ PRIVATE = DATA / "private"
 RUNS = DATA / "runs"
 # What a published run contains: questions, keys, calls without bodies, results, freeze.json.
 PUBLISHED = DATA / "published"
+
+# M2: the secret seed, the source snapshots, and the hidden questions and keys.
+SEED_FILE = PRIVATE / "seed.hex"
+SOURCES = PRIVATE / "sources"
+QUESTIONS = PRIVATE / "questions.jsonl"
+KEYS = PRIVATE / "keys.jsonl"
+BUILD_REPORT = PRIVATE / "build.json"
+# Public from the freeze on: hashes of the questions, keys, protocol, checker and config.
+FREEZE = DATA / "freeze.json"
+PROTOCOL_PARAMETERS = CONFIG / "protocol.json"

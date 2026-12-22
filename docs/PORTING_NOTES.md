@@ -22,6 +22,9 @@ is recorded here.
 **Added in M1 (2026-12-22)**, from running discovery: the 14 Discovery searches (free) and unpaid
 402 probes of the 45 relevant listings. Rows 21 to 27.
 
+**Added in M2 (2026-12-22)**, from building the questions: the FRED, BLS and SEC sources and the
+AIsa study's builder. Rows 28 to 35.
+
 ## 1. Differences that change what we do
 
 | # | Topic | BUILD_PROMPT.md §3 says | Docs / SDK say | What we do |
@@ -53,6 +56,14 @@ is recorded here.
 | 25 | Catalog contents | 13 queries plus `FINANCIAL_ANALYSIS` | On 2026-12-22 the 14 searches return 1,802 unique listings (by method and URL) from 11 providers. Orthogonal (943) and AIsa (612) are resellers in front of other APIs, such as Financial Datasets, Tavily and Perplexity. `query=10-k` matches nothing; `query=search` matches 1,437 listings. Provider categories include `DATA_ENRICHMENT`, `INFERENCE`, `MAPS_WEATHER` and `COMMUNICATION`, which the docs' enum leaves out. 1,515 listings give no input schema. Arc rails: 1,590 Gateway only, 210 vanilla only, 2 both. | Keep the provider and the underlying website (CSV `website`) apart when we score: two Orthogonal endpoints can be two different sources. |
 | 26 | Sellers that check the body first | (not stated) | Some sellers validate the request body before the payment check: BlockRun answers `400` to an empty `{}`. Some prices depend on the body: BlockRun's 402 asks $0.015772 for the first model in its enum, where the listing says $0.003 (its cheapest model). | Probes send a body built from the input schema's required fields. The M3 dry-run must quote each call with its real request body, never the listing price. |
 | 27 | Input schemas in the 402 | (not stated) | Orthogonal's v2 `PAYMENT-REQUIRED` puts the input schema in each `accepts[].outputSchema.input`, which the catalog leaves out. For `financial-datasets/financials/income-statements` the query parameters are `ticker`, `period` (required), `limit`, `cik` and `cursor`. | M2 adapters can take parameters from there or from the provider's `openapi_url`. Probes do not store the 402 beyond the payment options. |
+| 28 | FRED and the User-Agent | (not stated) | On 2026-12-22, `fredgraph.csv` held connections from some descriptive agents (`research-data-client/0.1`, `data-client/0.1`) for 30 s and closed them with no reply. It answered at once to curl's and urllib's default agents. | `bench` sends urllib's default agent to FRED and BLS. Neither asks for contact details. |
+| 29 | BLS API quota | "the BLS API series `CUUR0000SA0`, cross-checked against FRED `CPIAUCNS`" | The anonymous BLS API answered `REQUEST_NOT_PROCESSED` (daily threshold reached) to the first request from this environment, whose egress address is shared. The AIsa study ran into the same. | As in the study: FRED's `CPIAUCNS` mirror of the same BLS index, named in each CPI key's `source` and in `build.json`. When BLS answers, the build compares every month and stops on any difference. |
+| 30 | October 2025 CPI | (not stated) | BLS published no CPI-U for October 2025: FRED's `CPIAUCNS` has an empty value for that month. | The 12-month changes for October 2025 and October 2026 can't be computed, so they are never asked. The builder skips months without an index or a prior-year index. |
+| 31 | "As first reported" | `build_questions.py`: 10-K figures as first reported | The study takes each revenue tag's earliest 10-K value, then the largest across tags. That can pick a later restatement filed under another tag over the figure the first 10-K reported. | Take the earliest 10-K that reports the period (by filing date, then accession), then the largest revenue tag within that one filing. A figure counts only if that filing is the fiscal year's own original 10-K in the EDGAR submissions list (same accession and filing date). A fixture test covers the restatement case. |
+| 32 | The seed | "Use a new `SEED`" | The study's seed is a public integer, so anyone could redraw its questions from public sources before the run. | A secret 32-byte seed, committed as `sha256(seed)` in `docs/PROTOCOL.md` and `config/protocol.json`. One seed draws the questions (domain-separated) and decides the sample (fermata-stellar's rule, which matches its 14 test vectors). The questions and keys stay in `data/private/` until publication, and `data/freeze.json` commits to their hashes. |
+| 33 | What to exclude | "every (series, period) and (company, fiscal year) pair in the study's `questions.json`" | The study's `practice.json` key is public in the same repository. | Its 3 pairs are excluded too: 26 series pairs and 25 company pairs in total, vendored in `bench/src/fermata_bench/study_pairs.json`. A company pair is excluded from all three 10-K families, because the study's key also names the filing. |
+| 34 | 10-K filings list | "the EDGAR submissions API" | `filings.recent` holds at least one year or 1,000 filings. A large filer's older 10-Ks are in the `filings.files` pages. | Also fetch the pages whose `filingTo` is on or after 2018-06-01. Only original `10-K` forms count, and a report date with two of them is left out. |
+| 35 | Companies | The study's 26 | 60 questions in the 10-K families, with one company per family and no (company, fiscal year) pair used twice, need more companies than that. | 45 companies: the study's 26 plus 19 of the same kind (`sources.py`). At fetch, each CIK is checked against SEC's `company_tickers.json`. |
 
 ## 2. Facts confirmed with no difference
 
@@ -117,7 +128,8 @@ is recorded here.
   - The sampling rule is in `crates/fermata-verdict/src/session.rs::sampled`, not in
     `apps/attestor`. With k ≤ 1 every call is sampled. Otherwise call n is sampled when
     `u32_be(sha256(seed ‖ u32_be(n))[0..4]) % k == 0`, where the seed is 32 bytes. M4 copies this
-    exactly, with its test vectors.
+    exactly, with its test vectors. M2 implemented it in Python (`bench/src/fermata_bench/seed.py`),
+    and it agrees with all 14 vectors in `test-vectors/session-v1.json`.
 
 ## 4. Open questions
 

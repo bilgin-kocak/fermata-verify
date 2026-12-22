@@ -1,0 +1,90 @@
+"""fermata-bench: make the seed, fetch sources, build questions and keys, freeze.
+
+    uv run fermata-bench seed
+    uv run fermata-bench fetch --part macro            # FRED and BLS, no contact details needed
+    uv run fermata-bench fetch --part sec --into DIR    # needs SEC_USER_AGENT
+    uv run fermata-bench build --sources DIR
+    uv run fermata-bench freeze
+    uv run fermata-bench verify-freeze
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from . import build as builder, exclusions, freeze, paths, seed as seeds, sources
+
+
+def cmd_seed(_: argparse.Namespace) -> int:
+    made = seeds.write_new_seed(paths.SEED_FILE)
+    print(f"wrote {paths.SEED_FILE.relative_to(paths.REPO)}; sha256(seed) = {seeds.commitment(made)}")
+    return 0
+
+
+def cmd_fetch(args: argparse.Namespace) -> int:
+    root = Path(args.into) if args.into else sources.new_snapshot_dir()
+    snapshot = sources.Snapshot(root)
+    fetcher = sources.Fetcher()
+    notes: list[str] = []
+    if args.part in ("macro", "all"):
+        notes += sources.fetch_macro(snapshot, fetcher)
+        snapshot.save()
+    if args.part in ("sec", "all"):
+        notes += sources.fetch_sec(snapshot, fetcher, sources.sec_user_agent())
+        snapshot.save()
+    for note in notes:
+        print(f"note: {note}")
+    print(f"{fetcher.requests} requests; snapshot {root}")
+    return 0
+
+
+def cmd_build(args: argparse.Namespace) -> int:
+    snapshot = sources.Snapshot(Path(args.sources))
+    questions, keys, report = builder.build(snapshot, seeds.read_seed(paths.SEED_FILE), exclusions.load())
+    hashes = builder.write_outputs(paths.PRIVATE, questions, keys, report)
+    print(json.dumps({"counts": report["counts"], "tenk_candidates": report["tenk_candidates"],
+                      "tenk_dropped": report["tenk_dropped"], "cpi": report["macro"]["CPI"]["note"],
+                      "sha256": hashes}, indent=2))
+    return 0
+
+
+def cmd_freeze(_: argparse.Namespace) -> int:
+    document = freeze.freeze()
+    print(f"wrote data/freeze.json at {document['frozen_at']}: {len(document['files'])} files")
+    return 0
+
+
+def cmd_verify(_: argparse.Namespace) -> int:
+    problems = freeze.verify()
+    for problem in problems:
+        print(problem, file=sys.stderr)
+    print("freeze ok" if not problems else f"{len(problems)} problem(s)")
+    return 1 if problems else 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="fermata-bench", description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("seed", help="make the secret seed (once)").set_defaults(run=cmd_seed)
+    fetch = sub.add_parser("fetch", help="fetch sources into a private snapshot")
+    fetch.add_argument("--part", choices=("macro", "sec", "all"), default="all")
+    fetch.add_argument("--into", help="add to an existing snapshot folder")
+    fetch.set_defaults(run=cmd_fetch)
+    build = sub.add_parser("build", help="build questions and keys from a snapshot")
+    build.add_argument("--sources", required=True, help="snapshot folder")
+    build.set_defaults(run=cmd_build)
+    sub.add_parser("freeze", help="write data/freeze.json").set_defaults(run=cmd_freeze)
+    sub.add_parser("verify-freeze", help="check the frozen files").set_defaults(run=cmd_verify)
+    args = parser.parse_args(argv)
+    try:
+        return args.run(args)
+    except (sources.SourceError, builder.BuildError, freeze.FreezeError, FileExistsError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
