@@ -1,0 +1,174 @@
+# Running the first mainnet run (M5)
+
+The steps for the machine that runs the paid run. Approved in chat at the M5 checkpoint, on
+2026-12-22: up to $20 USDC on Arc mainnet for a pilot and split A, after amendment 1
+([PROTOCOL.md](PROTOCOL.md#amendments)). The mainnet dry run that day quoted split A at **$15.996
+for 504 calls** and the pilot at **$0.2149 for 9 calls**. Nothing is published from this run until
+that is approved separately.
+
+The machine must reach the sellers directly. Through a proxy that re-terminates TLS, as in the cloud
+containers this project was built in, the proofs would be of the proxy's connection and cannot be
+made ([PORTING_NOTES.md](PORTING_NOTES.md) row 54).
+
+## 1. Set up
+
+Requirements: git, Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22.19+ with pnpm 10,
+Rust through rustup (the toolchain is pinned in `attest/rust-toolchain.toml`), OpenSSL and
+[age](https://age-encryption.org).
+
+```bash
+git clone --branch claude/eager-goldberg-0z1ie6 https://github.com/bilgin-kocak/fermata-verify.git
+```
+
+```bash
+cd fermata-verify && uv sync --locked && pnpm install --frozen-lockfile
+```
+
+```bash
+cargo build --release --locked --manifest-path attest/Cargo.toml
+```
+
+## 2. The private files
+
+`data/private/` (the hidden questions and keys, the seed, the notary key, the source snapshot and
+the pilot questions) comes from the machine that built it as one file encrypted to this machine's
+public key. Make the key pair here and give only the public key:
+
+```bash
+age-keygen -o ~/.fermata-transfer.key
+```
+
+An SSH key works too (`cat ~/.ssh/id_ed25519.pub` for the public key, `~/.ssh/id_ed25519` as the
+identity below). Save the bundle you receive in the repo folder, then:
+
+```bash
+scripts/private-bundle.sh unpack ~/.fermata-transfer.key fermata-private.age
+```
+
+```bash
+uv run fermata-bench verify-freeze
+```
+
+It must print `freeze ok`: the frozen private files match `data/freeze.json`. Delete
+`fermata-private.age` afterwards; keep a backup of `data/private/` somewhere private.
+
+## 3. Check the sellers' TLS
+
+This TLSNotary build proves only TLS 1.2 with AES-128-GCM on P-256 (PORTING_NOTES row 48). A seller
+that fails here is still paid and scored, and its sampled calls are recorded as `unprovable`.
+
+```bash
+attest/scripts/check-tls.sh np.orthogonal.com api.aisa.one squeezeos.scriptmasterlabs.com
+```
+
+## 4. The buyer wallet
+
+Make `.env` from the template with the mainnet settings. `FERMATA_ALLOW_MAINNET` stays out of the
+file and is given per command.
+
+```bash
+cp .env.example .env && sed -i.bak -e 's/^FERMATA_CHAIN=.*/FERMATA_CHAIN=arc/' -e 's/^MAX_TOTAL_USD=.*/MAX_TOTAL_USD=20/' .env && rm .env.bak
+```
+
+Make the dedicated buyer key. It is written to `.env` and only its address is printed; `.env` is
+then the only copy of the key, so back it up privately.
+
+```bash
+pnpm -C buyer wallet new buyer
+```
+
+Send about 21 USDC on Arc mainnet to that address, then check it arrived:
+
+```bash
+pnpm -C buyer wallet balances buyer
+```
+
+Move 20 USDC into Gateway. The rest stays in the wallet: gas for the deposit (USDC is gas on Arc)
+and SqueezeOS, which is paid by a plain USDC transfer ($0.05 in all).
+
+```bash
+FERMATA_ALLOW_MAINNET=yes pnpm -C buyer wallet deposit 20
+```
+
+## 5. Start the notary
+
+In its own terminal, left running for steps 6 and 7. It trusts Mozilla's roots, because the
+sellers are real.
+
+```bash
+attest/target/release/fermata-attest notary --key-file data/private/notary.key --roots mozilla
+```
+
+## 6. Pilot
+
+Nine paid calls on questions outside the frozen set, every one of them proved (`--k 1`): each
+service once (SqueezeOS twice). They check each adapter against a paid response, each response's
+size against the prover's limit, and each seller's provability.
+
+```bash
+FERMATA_ALLOW_MAINNET=yes pnpm -C buyer run run --run-id pilot-1-data --questions ../data/private/pilot/data.jsonl --services c-80140fc1,c-61a74007,c-8ed1ecc8,c-855c3bfc,c-03cdf0a3 --reps 1 --k 1 --prove
+```
+
+```bash
+FERMATA_ALLOW_MAINNET=yes pnpm -C buyer run run --run-id pilot-1-answer --questions ../data/private/pilot/answer.jsonl --services c-f7fd7f97,c-f5855c0d,c-0a40a7a5 --reps 1 --k 1 --prove
+```
+
+Score them against the pilot keys:
+
+```bash
+uv run fermata-bench score --run data/runs/pilot-1-data --keys data/private/pilot/keys.jsonl --questions data/private/pilot/data.jsonl
+```
+
+```bash
+uv run fermata-bench score --run data/runs/pilot-1-answer --keys data/private/pilot/keys.jsonl --questions data/private/pilot/answer.jsonl
+```
+
+Check every call's reply in `data/private/runs/<run id>/replies.jsonl` and its proof status in
+`data/runs/<run id>/calls.jsonl`. An adapter that misreads a real response is fixed (adapters are not
+frozen files), and the fix is tested, before step 7.
+
+Wait until both pilots' settlements are `completed`, so that they don't move the balances split A
+reconciles against. On testnet a batch took from 2.4 to about 15 minutes (PORTING_NOTES row 45).
+Poll again as often as needed, then reconcile:
+
+```bash
+FERMATA_ALLOW_MAINNET=yes pnpm -C buyer run run poll --run-id pilot-1-data
+```
+
+```bash
+FERMATA_ALLOW_MAINNET=yes pnpm -C buyer run run poll --run-id pilot-1-answer
+```
+
+```bash
+FERMATA_ALLOW_MAINNET=yes pnpm -C buyer run run reconcile --run-id pilot-1-data
+```
+
+```bash
+FERMATA_ALLOW_MAINNET=yes pnpm -C buyer run run reconcile --run-id pilot-1-answer
+```
+
+## 7. Split A
+
+504 calls with 2 repetitions, a tenth of them proved (k = 10, the sample fixed by the committed
+seed). The run checks the frozen files and the seed first, and refuses to start without `--prove`.
+It can be resumed with the same command: a call already in the ledger is never made again.
+
+```bash
+FERMATA_ALLOW_MAINNET=yes pnpm -C buyer run run --run-id mainnet-a-1 --prove
+```
+
+Then poll the settlements and reconcile:
+
+```bash
+FERMATA_ALLOW_MAINNET=yes pnpm -C buyer run run poll --run-id mainnet-a-1
+```
+
+```bash
+FERMATA_ALLOW_MAINNET=yes pnpm -C buyer run run reconcile --run-id mainnet-a-1
+```
+
+## 8. Don't publish yet
+
+`data/runs/pilot-1-*` and `data/runs/mainnet-a-1/` stay uncommitted until publishing is approved
+(M6 to M8). Raw responses and full presentations stay in `data/private/` and are never published:
+provider data may be licensed.

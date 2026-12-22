@@ -14,13 +14,15 @@ How it will work:
    record for every call, TLSNotary proofs for a random sample of calls committed in advance, and an
    anchor of the run on Arc.
 
-> **Status: M5, approved, waiting on the run machine.** 8 services are picked, 100 hidden questions with their
-> keys are frozen in `data/freeze.json`, and the buyer has paid mock sellers on Arc testnet and
-> reconciled to the cent. Sampled calls to the mocks are proved with TLSNotary through a notary we
-> run, and every presentation verifies offline. Each real service has an adapter, and an unpaid
-> dry run on Arc mainnet quoted split A at $16.296 for 516 calls, $15.996 for 504 after amendment 1. No real service has been paid,
-> scored or proved, and no results are published. The table below is kept up to date as milestones
-> land.
+> **Status: M5, approved, waiting for the machine that runs it.** The 9 services picked at M1
+> are 8 since amendment 1, and 100 hidden questions with their keys are frozen in
+> `data/freeze.json`. The buyer has paid mock sellers on Arc testnet and reconciled to the cent,
+> and sampled calls to the mocks are proved with TLSNotary through a notary we run. Each real
+> service has an adapter. An unpaid dry run on Arc mainnet quoted split A at $15.996 for 504
+> calls, and spending up to $20 on it and a pilot is approved. It runs where the prover reaches
+> the sellers directly ([docs/RUNNING.md](docs/RUNNING.md)). No real service has been paid,
+> scored or proved yet, and no results are published. The table below is kept up to date as
+> milestones land.
 
 ## What's real vs planned
 
@@ -96,6 +98,8 @@ signs nothing.
 ```bash
 pnpm -C buyer run run --dry-run --split A
 ```
+
+The paid mainnet run, step by step, is in [docs/RUNNING.md](docs/RUNNING.md).
 
 Copy `.env.example` to `.env` for local settings. `.env` and `data/private/` are gitignored and
 must never be committed. The buyer defaults to Arc testnet and refuses mainnet unless

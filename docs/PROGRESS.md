@@ -313,3 +313,19 @@ testnet facilitator.
   - no paid mainnet call, so no adapter has seen a real response;
   - the run needs approval of the amount and a funded buyer wallet;
   - proofs need a machine that reaches the sellers directly (row 54).
+- **Approved at the checkpoint (2026-12-22):** up to $20 USDC on Arc mainnet for a pilot and
+  split A, with four decisions:
+  - **Amendment 1** drops `c-f07da905` (FD interest rates), before any paid call
+    (`fermata-bench amend`; PROTOCOL.md lists it). A new dry run: **504 calls, $15.996**.
+  - SqueezeOS is kept as frozen.
+  - The run goes on a machine that reaches the sellers directly. The steps are in
+    [RUNNING.md](RUNNING.md); `scripts/private-bundle.sh` moves `data/private/` there encrypted
+    to that machine's key, checks every hash, and leaves `verify-freeze` to check the frozen
+    files.
+  - A **pilot** first: `fermata-bench pilot` builds four real questions that no frozen question
+    asks. That is 9 paid calls ($0.2149), all proved, to check every adapter, response size and
+    seller against a paid response.
+- **Wallet helper on mainnet:** `wallet new buyer` makes the dedicated key on the run machine and
+  writes it to that machine's `.env`. `deposit` needs `FERMATA_ALLOW_MAINNET=yes` and keeps
+  Gateway at most at `MAX_TOTAL_USD`.
+- **Tests:** 170 TypeScript and 147 Python.
