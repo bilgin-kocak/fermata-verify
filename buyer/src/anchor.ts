@@ -203,6 +203,27 @@ export function anchoredEvent(receipt: Receipt, contract: Address, abi: Abi): Fo
   return { publisher: getAddress(args.publisher), root: args.root, uri: args.uri, timestamp: args.timestamp };
 }
 
+/** The uri approved for mainnet anchors (2026-12-22): a name, not a location, that names no person. */
+export function mainnetUri(runId: string): string {
+  return `urn:fermata-verify:run:${runId}`;
+}
+
+/**
+ * What a mainnet anchor must be, as approved on 2026-12-22: a run file of a mainnet run, anchored
+ * after its reconciliation is written (the gas comes from the buyer wallet, so anchoring during a
+ * run would show up as a ledger difference), with the approved uri. Testnet anchors are not limited.
+ */
+export function checkMainnetAnchor(network: ArcNetwork, bytes: Uint8Array, uri: string): void {
+  if (!network.mainnet) return;
+  const doc = JSON.parse(Buffer.from(bytes).toString("utf8")) as {
+    schema?: unknown; run_id?: unknown; manifest?: { network?: unknown }; reconciliation?: unknown;
+  };
+  if (doc.schema !== "fermata-verify/run-file/1" || typeof doc.run_id !== "string") throw new Error("on mainnet only a run file (fermata-verify/run-file/1) is anchored");
+  if (doc.manifest?.network !== network.caip2) throw new Error(`run ${doc.run_id} ran on ${String(doc.manifest?.network)}, not ${network.caip2}`);
+  if (doc.reconciliation === null || doc.reconciliation === undefined) throw new Error(`run ${doc.run_id} has no reconciliation yet: reconcile it, then write the run file again`);
+  if (uri !== mainnetUri(doc.run_id)) throw new Error(`the approved mainnet uri for run ${doc.run_id} is ${mainnetUri(doc.run_id)}`);
+}
+
 export async function anchorFile(
   chain: ChainWriter,
   artifact: Artifact,
@@ -214,6 +235,7 @@ export async function anchorFile(
   const { root, canonical } = rootOfBytes(file.bytes);
   if (!canonical) throw new Error(`${file.name} is not in RFC 8785 canonical form; write it with \`fermata-bench run-file\``);
   if (uri.trim() === "") throw new Error("--uri is required: where the run file is served");
+  checkMainnetAnchor(chain.network, file.bytes, uri);
   const tx = await chain.anchor(deployment.address, artifact.abi, root, uri);
   const receipt = await chain.getReceipt(tx);
   if (receipt.status !== "success") throw new Error(`anchor transaction ${tx} reverted`);

@@ -13,6 +13,7 @@ import {
   type Artifact,
   canonicalJson,
   type ChainWriter,
+  checkMainnetAnchor,
   deploy,
   loadArtifact,
   type Receipt,
@@ -139,6 +140,27 @@ describe("deploy, anchor and verify", () => {
     const other: Address = "0x0000000000000000000000000000000000000bad";
     expect(() => anchoredEvent({ ...receipt, logs: receipt.logs.map((l) => ({ ...l, address: other })) }, CONTRACT, artifact.abi)).toThrow(/found 0/);
     expect(() => anchoredEvent({ ...receipt, logs: [...receipt.logs, ...receipt.logs] }, CONTRACT, artifact.abi)).toThrow(/found 2/);
+  });
+});
+
+describe("the approved terms for mainnet anchors", () => {
+  const runFile = (fields: Record<string, unknown>): Uint8Array =>
+    bytes(canonicalJson({ schema: "fermata-verify/run-file/1", run_id: "mainnet-a-1", manifest: { network: "eip155:5042" }, reconciliation: { calls: 504 }, ...fields }));
+  const ok = "urn:fermata-verify:run:mainnet-a-1";
+
+  it("takes a reconciled mainnet run file with its approved uri", () => {
+    expect(() => checkMainnetAnchor(NETWORKS.arc, runFile({}), ok)).not.toThrow();
+  });
+
+  it("refuses another uri, an unreconciled run, a testnet run and a file that is not a run file", () => {
+    expect(() => checkMainnetAnchor(NETWORKS.arc, runFile({}), "https://example.org/run.json")).toThrow(/approved mainnet uri/);
+    expect(() => checkMainnetAnchor(NETWORKS.arc, runFile({ reconciliation: null }), ok)).toThrow(/no reconciliation/);
+    expect(() => checkMainnetAnchor(NETWORKS.arc, runFile({ manifest: { network: "eip155:5042002" } }), ok)).toThrow(/ran on eip155:5042002/);
+    expect(() => checkMainnetAnchor(NETWORKS.arc, bytes('{"a":1}'), ok)).toThrow(/only a run file/);
+  });
+
+  it("leaves testnet anchors alone", () => {
+    expect(() => checkMainnetAnchor(NETWORKS.arcTestnet, bytes('{"a":1}'), "urn:x")).not.toThrow();
   });
 });
 
