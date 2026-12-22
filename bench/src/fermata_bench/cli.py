@@ -11,6 +11,8 @@
     uv run fermata-bench verify-freeze
     uv run fermata-bench score --run data/runs/<run_id> [--keys PATH --questions PATH]
     uv run fermata-bench analyze --run data/runs/<run_id> [--confirm data/runs/<split-B run>]
+    uv run fermata-bench run-file --run data/runs/<run_id> [--keys PATH] [--out PATH]
+    uv run fermata-bench root FILE
 """
 
 from __future__ import annotations
@@ -20,7 +22,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import analyze as analysis, build as builder, exclusions, freeze, paths, pilot, report, score as scoring, seed as seeds, sources
+from . import analyze as analysis, build as builder, runfile, exclusions, freeze, paths, pilot, report, score as scoring, seed as seeds, sources
 
 
 def cmd_seed(_: argparse.Namespace) -> int:
@@ -115,6 +117,24 @@ def cmd_analyze(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_run_file(args: argparse.Namespace) -> int:
+    run_dir = Path(args.run_dir)
+    document = runfile.build(
+        run_dir,
+        questions_path=Path(args.questions) if args.questions else None,
+        keys_path=Path(args.keys) if args.keys else None,
+    )
+    out = Path(args.out) if args.out else run_dir / "run.json"
+    print(f"root {runfile.write(document, out)}  {out}")
+    return 0
+
+
+def cmd_root(args: argparse.Namespace) -> int:
+    digest, is_canonical = runfile.root_of_file(Path(args.file))
+    print(f"root {digest}  {args.file}" + ("" if is_canonical else "  (the file is not in canonical form; the root is of its canonical form)"))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="fermata-bench", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -153,10 +173,19 @@ def main(argv: list[str] | None = None) -> int:
     analyze.add_argument("--partial", action="store_true", help="analyse a run with planned calls missing")
     analyze.add_argument("--no-charts", action="store_true", help="skip the SVG and PNG charts")
     analyze.set_defaults(run=cmd_analyze)
+    run_file = sub.add_parser("run-file", help="the public run file an anchor commits to, in RFC 8785 form")
+    run_file.add_argument("--run", dest="run_dir", required=True, help="scored run folder, data/runs/<run_id>")
+    run_file.add_argument("--questions", help="questions file (default: the one in the run's manifest)")
+    run_file.add_argument("--keys", help="answer keys to include (published runs include them)")
+    run_file.add_argument("--out", help="where to write it (default: <run>/run.json)")
+    run_file.set_defaults(run=cmd_run_file)
+    root = sub.add_parser("root", help="the anchor root of a run file: sha256 of its RFC 8785 form")
+    root.add_argument("file")
+    root.set_defaults(run=cmd_root)
     args = parser.parse_args(argv)
     try:
         return args.run(args)
-    except (sources.SourceError, builder.BuildError, freeze.FreezeError, pilot.PilotError, scoring.ScoreError, analysis.AnalysisError, FileExistsError) as error:
+    except (sources.SourceError, builder.BuildError, freeze.FreezeError, pilot.PilotError, scoring.ScoreError, analysis.AnalysisError, runfile.RunFileError, FileExistsError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
 
