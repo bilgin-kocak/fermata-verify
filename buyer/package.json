@@ -13,6 +13,7 @@
     "run": "node --env-file-if-exists=../.env --max-http-header-size=65536 src/run.ts",
     "mock-sellers": "node src/serve-mocks.ts",
     "wallet": "node --env-file-if-exists=../.env src/wallet.ts",
+    "anchor": "node --env-file-if-exists=../.env src/anchor.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
