@@ -1,0 +1,10 @@
+fermata-attest in Fermata Verify is trimmed from fermata-stellar (github.com/bilgin-kocak/fermata-stellar)
+apps/attestor @ c5d99a52d66276b23b2d52c6dbc93e7f44289e5c, Apache License 2.0, by the same author.
+Each file names what it keeps and what changed in its header comment.
+
+fermata-stellar's attestor is itself ported from:
+  - Fermata (github.com/bilgin-kocak/fermata) apps/attestor @ d7cc642, MIT License,
+    Copyright (c) 2026 Bilgin Kocak;
+  - WebProof (github.com/bilgin-kocak/webproof-solana), Apache License 2.0;
+  - the `attestation` example of TLSNotary (github.com/tlsnotary/tlsn) at v0.1.0-alpha.15,
+    rev 47aee45b53e06648c1b2ad3689b367b8c923fdec, MIT OR Apache-2.0.
