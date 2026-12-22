@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { loadConfig } from "../src/config.js";
-import { NETWORKS } from "../src/networks.js";
+import { loadConfig } from "../src/config.ts";
+import { NETWORKS } from "../src/networks.ts";
 
 /** Parse the committed .env.example the way a dotenv loader would (KEY=VALUE, # comments). */
 function envExample(): Record<string, string> {

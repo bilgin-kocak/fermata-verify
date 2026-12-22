@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { atomicToUsd, usdToAtomic } from "../src/money.js";
+import { atomicToUsd, usdToAtomic } from "../src/money.ts";
 
 describe("usdToAtomic", () => {
   it("converts decimal USD to 6-decimal atomic units exactly", () => {

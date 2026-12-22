@@ -8,20 +8,16 @@
  *   and validates them.
  */
 
-import { atomicToUsd, usdToAtomic } from "./money.js";
-import { type ArcNetwork, isChainName, NETWORKS } from "./networks.js";
+import { atomicToUsd, usdToAtomic } from "./money.ts";
+import { type ArcNetwork, isChainName, NETWORKS } from "./networks.ts";
 
 export const DEFAULT_CHAIN = "arcTestnet";
 export const DEFAULT_MAX_PRICE_USD = "0.10";
 export const DEFAULT_MAX_TOTAL_USD = "60";
 
-export interface BuyerConfig {
+export interface BuyerConfig extends SpendingCaps {
   readonly network: ArcNetwork;
   readonly rpcUrl: string;
-  /** Largest price accepted for one call, in USDC atomic units. */
-  readonly maxPriceAtomic: bigint;
-  /** Largest total spend for one run, in USDC atomic units. */
-  readonly maxTotalAtomic: bigint;
 }
 
 export type Env = Readonly<Record<string, string | undefined>>;
@@ -57,6 +53,22 @@ export function loadConfig(env: Env = process.env): BuyerConfig {
     );
   }
 
+  return {
+    network,
+    rpcUrl: value(env, "ARC_RPC_URL") ?? network.rpcUrl,
+    ...loadCaps(env),
+  };
+}
+
+export interface SpendingCaps {
+  /** Largest price accepted for one call, in USDC atomic units. */
+  readonly maxPriceAtomic: bigint;
+  /** Largest total spend for one run, in USDC atomic units. */
+  readonly maxTotalAtomic: bigint;
+}
+
+/** The spending caps alone, for read-only tools (discovery, dry runs) that pick no network. */
+export function loadCaps(env: Env = process.env): SpendingCaps {
   const maxPriceAtomic = cap(env, "MAX_PRICE_USD", DEFAULT_MAX_PRICE_USD);
   const maxTotalAtomic = cap(env, "MAX_TOTAL_USD", DEFAULT_MAX_TOTAL_USD);
   if (maxPriceAtomic > maxTotalAtomic) {
@@ -64,11 +76,5 @@ export function loadConfig(env: Env = process.env): BuyerConfig {
       `MAX_PRICE_USD (${atomicToUsd(maxPriceAtomic)}) is above MAX_TOTAL_USD (${atomicToUsd(maxTotalAtomic)})`,
     );
   }
-
-  return {
-    network,
-    rpcUrl: value(env, "ARC_RPC_URL") ?? network.rpcUrl,
-    maxPriceAtomic,
-    maxTotalAtomic,
-  };
+  return { maxPriceAtomic, maxTotalAtomic };
 }

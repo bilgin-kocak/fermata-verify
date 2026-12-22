@@ -34,6 +34,7 @@ def ignored(path: str) -> bool:
         "data/private/keys.json",
         "data/private/bodies/abc.json",
         "data/private/presentations/call-1.presentation",
+        "data/private/discovery/2026-12-22T00-00-00.000Z.json",
         "buyer.key",
         "notary.pem",
         "keys/buyer.json",
@@ -45,7 +46,14 @@ def test_secret_and_private_paths_are_ignored(path: str) -> None:
 
 @pytest.mark.parametrize(
     "path",
-    [".env.example", "data/runs/run-1.jsonl", "data/published/run-1/results.json", "config/services.yaml"],
+    [
+        ".env.example",
+        "data/runs/run-1.jsonl",
+        "data/published/run-1/results.json",
+        "data/candidates.csv",
+        "data/candidates.md",
+        "config/services.yaml",
+    ],
 )
 def test_public_paths_are_not_ignored(path: str) -> None:
     assert not ignored(path), f"{path} is ignored but should be committable"
