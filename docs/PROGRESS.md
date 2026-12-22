@@ -329,3 +329,7 @@ testnet facilitator.
   writes it to that machine's `.env`. `deposit` needs `FERMATA_ALLOW_MAINNET=yes` and keeps
   Gateway at most at `MAX_TOTAL_USD`.
 - **Tests:** 170 TypeScript and 147 Python.
+- **Private files moved (2026-12-22):** `data/private/` went to the run machine as one file
+  encrypted to the operator's SSH key (`scripts/private-bundle.sh`, 238 files), and
+  `verify-freeze` printed `freeze ok` there. That machine, which reaches the sellers directly,
+  runs the pilot and split A with [RUNNING.md](RUNNING.md).
