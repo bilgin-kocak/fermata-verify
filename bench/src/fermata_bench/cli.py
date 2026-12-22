@@ -15,6 +15,7 @@
     uv run fermata-bench root FILE
     uv run fermata-bench provider-reports --run data/runs/<run_id> [--reply-by YYYY-MM-DD]
     uv run fermata-bench publish --run data/runs/<run_id> [--confirms data/runs/<split-A run>]
+    uv run fermata-bench application-facts [--root data/published] [--site-url URL]
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import analyze as analysis, build as builder, publish as publisher, reports as provider_reports, runfile, exclusions, freeze, paths, pilot, report, score as scoring, seed as seeds, sources
+from . import analyze as analysis, build as builder, facts as application_facts, publish as publisher, reports as provider_reports, runfile, exclusions, freeze, paths, pilot, report, score as scoring, seed as seeds, sources
 
 
 def cmd_seed(_: argparse.Namespace) -> int:
@@ -163,6 +164,12 @@ def cmd_publish(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_application_facts(args: argparse.Namespace) -> int:
+    out = application_facts.write(Path(args.root), Path(args.out), site_url=args.site_url)
+    print(f"wrote {out}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="fermata-bench", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -224,10 +231,15 @@ def main(argv: list[str] | None = None) -> int:
     pub.add_argument("--questions", help="questions file (default: the one in the run's manifest)")
     pub.add_argument("--replace", action="store_true", help="rebuild a publication that exists")
     pub.set_defaults(run=cmd_publish)
+    fac = sub.add_parser("application-facts", help="the numbers of a publication, for the grant application (docs/APPLICATION_FACTS.md)")
+    fac.add_argument("--root", default=str(paths.PUBLISHED), help="publication root (default: data/published)")
+    fac.add_argument("--out", default=str(application_facts.DEFAULT_OUT), help="where to write (default: docs/APPLICATION_FACTS.md; the sample's facts go elsewhere)")
+    fac.add_argument("--site-url", help="the deployed site's address, for the links")
+    fac.set_defaults(run=cmd_application_facts)
     args = parser.parse_args(argv)
     try:
         return args.run(args)
-    except (sources.SourceError, builder.BuildError, freeze.FreezeError, pilot.PilotError, scoring.ScoreError, analysis.AnalysisError, runfile.RunFileError, provider_reports.ReportError, publisher.PublishError, FileExistsError) as error:
+    except (sources.SourceError, builder.BuildError, freeze.FreezeError, pilot.PilotError, scoring.ScoreError, analysis.AnalysisError, runfile.RunFileError, provider_reports.ReportError, publisher.PublishError, application_facts.FactsError, FileExistsError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
 
