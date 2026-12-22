@@ -37,4 +37,4 @@ pnpm -C buyer anchor verify --file ../data/runs/<run>/run.json
 | Chain | Address | Deploy transaction |
 |---|---|---|
 | Arc testnet (`eip155:5042002`) | `0xFd82924Cb8652e2F58f4f3E9e3C6673800882990` | `0x2c257264ba8ff2cf7b89eee29d327ff9ea51ed59ca34f536b096015af2344e83` |
-| Arc mainnet (`eip155:5042`) | not deployed: needs explicit approval | |
+| Arc mainnet (`eip155:5042`) | approved, not deployed yet: it follows the paid run | |

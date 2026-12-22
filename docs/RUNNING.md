@@ -208,12 +208,19 @@ uv run fermata-bench score --run data/runs/mainnet-b-1
 uv run fermata-bench analyze --run data/runs/mainnet-a-1 --confirm data/runs/mainnet-b-1
 ```
 
-## 10. Anchor on mainnet: stop for approval
+## 10. Anchor on mainnet
 
-Deploying ScoreAnchor on mainnet needs explicit approval in chat, and so does each anchor. Do this
-only after the run's reconciliation is written. The gas is paid in USDC from the buyer wallet, so
-it would otherwise show up as a ledger difference. It costs about 0.005 USDC in all
-([PORTING_NOTES](PORTING_NOTES.md) row 70).
+**Approved in chat on 2026-12-22:**
+- one deploy of ScoreAnchor on Arc mainnet;
+- an anchor of the split-A run file, and of the split-B run file once that run is approved and
+  reconciled;
+- gas paid from the buyer wallet, about 0.005 USDC in all ([PORTING_NOTES](PORTING_NOTES.md)
+  row 70);
+- uri `urn:fermata-verify:run:<run_id>`.
+
+Deploy and anchor only after the run's reconciliation is written: the gas comes out of the wallet,
+so it would otherwise show up as a ledger difference. The tool enforces these terms on mainnet. It
+refuses any other uri, a run file without a reconciliation, and a run that did not run on mainnet.
 
 Once approved, deploy (once per chain):
 
@@ -228,7 +235,7 @@ uv run fermata-bench run-file --run data/runs/mainnet-a-1 --keys data/private/ke
 ```
 
 ```bash
-FERMATA_CHAIN=arc FERMATA_ALLOW_MAINNET=yes pnpm -C buyer anchor anchor --file ../data/runs/mainnet-a-1/run.json --uri <approved uri>
+FERMATA_CHAIN=arc FERMATA_ALLOW_MAINNET=yes pnpm -C buyer anchor anchor --file ../data/runs/mainnet-a-1/run.json --uri urn:fermata-verify:run:mainnet-a-1
 ```
 
 ```bash

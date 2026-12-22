@@ -22,7 +22,7 @@ How it will work:
 > it and a pilot is approved. It runs where the prover reaches the sellers directly
 > ([docs/RUNNING.md](docs/RUNNING.md)). The analysis that applies the recommendation rule has
 > been tested on the testnet runs only. ScoreAnchor is deployed on Arc testnet, and a testnet run
-> file is anchored there; the mainnet deploy waits for approval. No real service has been paid,
+> file is anchored there. The mainnet deploy and anchors are approved and come after the paid run. No real service has been paid,
 > scored or proved yet, and no results are published. The table below is kept up to date as milestones land.
 
 ## What's real vs planned
@@ -42,7 +42,7 @@ How it will work:
 | First mainnet run: split A, 2 repetitions, sampled calls proved | Approved (up to $20 with a pilot); not run yet. It runs on a machine that reaches the sellers directly | `buyer/`, [`docs/RUNNING.md`](docs/RUNNING.md) |
 | Analysis: per service and family, counts, accuracy with a bootstrap interval, cost per correct answer, latency, prices; the recommendation rule; the split-B plan and confirmation; charts | Real (M6), tested on synthetic runs and on the testnet runs against mock sellers; no real service scored yet | `bench/src/fermata_bench/analyze.py`, [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md), [sample](data/runs/testnet-m4-2/analysis/tables.md) |
 | Split-B confirmation of each family's pick and runner-up | Planned: runs after split A, and its spend needs separate approval | `buyer/src/run.ts --plan` |
-| ScoreAnchor contract: no owner, no upgrade path; tested with Arc Foundry | Real (M7) on Arc testnet, with a testnet run file anchored; the mainnet deploy needs approval | `contracts/`, [`docs/ANCHOR.md`](docs/ANCHOR.md) |
+| ScoreAnchor contract: no owner, no upgrade path; tested with Arc Foundry | Real (M7) on Arc testnet, with a testnet run file anchored; mainnet deploy approved, not done yet (it follows the paid run) | `contracts/`, [`docs/ANCHOR.md`](docs/ANCHOR.md) |
 | Run file and root: allow-listed public fields, RFC 8785 canonical form, root = its SHA-256 | Real (M7), tested in Python and TypeScript; built only from the testnet run so far | `bench/src/fermata_bench/runfile.py`, `buyer/src/anchor.ts`, [sample](data/runs/testnet-m4-2/run.json) |
 | Published results: site, JSON, HTTP API, MCP server | Planned (M8) | `site/`, `api/`, `data/published/` |
 | Outside-agent example | Planned (M9) | `examples/outside-agent/` |

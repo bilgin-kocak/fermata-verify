@@ -407,8 +407,12 @@ steps 8 and 9).
   - The `testnet-m4-2` run file, against mock sellers, is anchored with root `0x09a1c8cd…0485cc`
     in `0x97f8bd5f…5d20fbb`, for 0.00065 USDC.
   - `verify` passes.
-- **Tests:** 185 TypeScript (11 new), 176 Python (8 new) and 6 Solidity.
-- **Not done yet:**
-  - no mainnet deploy: that needs approval;
-  - no mainnet run file to anchor, because the paid run hasn't been made;
-  - the mainnet uri is to be decided.
+- **Tests:** 188 TypeScript (14 new), 176 Python (8 new) and 6 Solidity.
+- **Approved in chat (2026-12-22):**
+  - one mainnet deploy, and anchors of the split-A and split-B run files;
+  - uri `urn:fermata-verify:run:<run_id>`;
+  - gas from the buyer wallet, about 0.005 USDC.
+  The tool enforces the uri, a mainnet run and a written reconciliation
+  ([RUNNING.md](RUNNING.md) step 10).
+- **Not done yet:** the mainnet deploy and anchors run on the machine that holds the mainnet key,
+  after the paid split-A run is reconciled, so none has happened yet.

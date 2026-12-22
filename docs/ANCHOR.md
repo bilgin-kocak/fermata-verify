@@ -99,9 +99,10 @@ The tool simulates the call, sends it once and waits for the receipt. It then ch
 It never overwrites a record. It signs with the buyer key and goes through the same guard as
 every paid run: on mainnet it needs `FERMATA_ALLOW_MAINNET=yes`.
 
-`uri` says where the file is served. The testnet sample uses
-`urn:fermata-verify:run:testnet-m4-2`, which is a name, not a location, because the results have no
-public host yet. The mainnet run's uri will be the published file's address (M8).
+`uri` names the run file. It is a name, not a location, because the results have no public host
+yet: `urn:fermata-verify:run:<run_id>`, as in `urn:fermata-verify:run:testnet-m4-2`. An anchor
+can't be changed, so a name outlives any host. The published site (M8) serves each run file under
+its run id. For mainnet anchors this uri was approved on 2026-12-22, and the tool refuses any other.
 
 ## Checking an anchor
 
@@ -131,7 +132,7 @@ confirms, and the SHA-256 of the plan it followed. The confirmation (`fermata-be
 | Chain | Contract | Deployed in | Gas |
 |---|---|---|---|
 | Arc testnet | `0xFd82924Cb8652e2F58f4f3E9e3C6673800882990` | `0x2c257264ba8ff2cf7b89eee29d327ff9ea51ed59ca34f536b096015af2344e83` (block 78693889) | 139,583 at 25 gwei: 0.0035 USDC |
-| Arc mainnet | not deployed: the deploy needs explicit approval | | |
+| Arc mainnet | approved on 2026-12-22, not deployed yet: it follows the paid run | | |
 
 The testnet sample, `data/runs/testnet-m4-2/run.json`, was a run against mock sellers. It is
 anchored in `0x97f8bd5f86782ec10eee29faf25853f19f7a11ebdb95320cb1f90d2645d20fbb` (block 78693939,
