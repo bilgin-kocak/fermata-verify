@@ -290,7 +290,7 @@ describe("runCalls", () => {
       stderr: expect.stringMatching(/Refusing Arc mainnet/),
     });
     await expect(run(process.execPath, [script, "--services", "c-nope", "--dry-run"], { env: testnet })).rejects.toMatchObject({ stderr: expect.stringMatching(/not in services\.yaml: c-nope/) });
-  });
+  }, 30_000); // five node processes, each loading the SDK
 
   it("quotes every service in a dry run without signing", async () => {
     const signer = signerFor(harness, new Budget(usd("0.10"), usd("1")));

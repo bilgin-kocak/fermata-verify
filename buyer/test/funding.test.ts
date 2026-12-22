@@ -87,10 +87,10 @@ describe("wallet.ts on mainnet", () => {
 
   it("refuses a deposit without FERMATA_ALLOW_MAINNET=yes, before reading any key", async () => {
     await expect(run(process.execPath, [WALLET, "deposit", "1"], { env: mainnet })).rejects.toMatchObject({ stderr: expect.stringMatching(/Refusing Arc mainnet/) });
-  });
+  }, 30_000);
 
   it("has no seller, and no buyer address without BUYER_PRIVATE_KEY", async () => {
     await expect(run(process.execPath, [WALLET, "new", "seller"], { env: mainnet })).rejects.toMatchObject({ stderr: expect.stringMatching(/only the buyer/) });
     await expect(run(process.execPath, [WALLET, "address", "buyer"], { env: mainnet })).rejects.toMatchObject({ stderr: expect.stringMatching(/BUYER_PRIVATE_KEY is not set/) });
-  });
+  }, 30_000);
 });
