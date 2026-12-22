@@ -10,6 +10,7 @@
     uv run fermata-bench amend --reason "..."
     uv run fermata-bench verify-freeze
     uv run fermata-bench score --run data/runs/<run_id> [--keys PATH --questions PATH]
+    uv run fermata-bench analyze --run data/runs/<run_id> [--confirm data/runs/<split-B run>]
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import build as builder, exclusions, freeze, paths, pilot, score as scoring, seed as seeds, sources
+from . import analyze as analysis, build as builder, exclusions, freeze, paths, pilot, report, score as scoring, seed as seeds, sources
 
 
 def cmd_seed(_: argparse.Namespace) -> int:
@@ -94,6 +95,26 @@ def cmd_score(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_analyze(args: argparse.Namespace) -> int:
+    protocol = json.loads(paths.PROTOCOL_PARAMETERS.read_text())
+    rule = protocol["recommendation"]
+    questions = Path(args.questions) if args.questions else None
+    result = analysis.analyse(analysis.load_run(Path(args.run_dir), questions), rule, partial=args.partial)
+    if args.confirm:
+        confirm_questions = Path(args.confirm_questions) if args.confirm_questions else questions
+        result_b = analysis.analyse(analysis.load_run(Path(args.confirm), confirm_questions), rule, partial=args.partial)
+        result = analysis.with_confirmation(result, result_b, rule)
+    out = Path(args.run_dir) / "analysis"
+    plan = analysis.confirmation_plan(result, protocol) if result["split"] == rule["split"] else None
+    written = report.write(result, out, plan=plan, with_charts=not args.no_charts)
+    if plan:
+        print(f"split-B plan: {plan['calls']} calls, about ${plan['estimated_usd']} USDC (needs approval; dry-run it first)")
+    for family, rec in sorted((result["recommendation"] or {}).items()):
+        print(f"{family}: pick {rec['pick']}{'' if rec['pick_qualifies'] else ' (none qualifies)'}, runner-up {rec['runner_up']}")
+    print(f"wrote {len(written)} files to {out}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="fermata-bench", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -124,10 +145,18 @@ def main(argv: list[str] | None = None) -> int:
     score.add_argument("--keys", default=str(paths.KEYS), help="answer keys (default the hidden keys)")
     score.add_argument("--questions", default=str(paths.QUESTIONS), help="questions (default the hidden questions)")
     score.set_defaults(run=cmd_score)
+    analyze = sub.add_parser("analyze", help="the protocol's measures, the pick of each family, tables and charts")
+    analyze.add_argument("--run", dest="run_dir", required=True, help="scored run folder, data/runs/<run_id>")
+    analyze.add_argument("--confirm", help="the split-B run folder that confirms the picks")
+    analyze.add_argument("--questions", help="questions file (default: the one in the run's manifest)")
+    analyze.add_argument("--confirm-questions", help="questions file of the split-B run")
+    analyze.add_argument("--partial", action="store_true", help="analyse a run with planned calls missing")
+    analyze.add_argument("--no-charts", action="store_true", help="skip the SVG and PNG charts")
+    analyze.set_defaults(run=cmd_analyze)
     args = parser.parse_args(argv)
     try:
         return args.run(args)
-    except (sources.SourceError, builder.BuildError, freeze.FreezeError, pilot.PilotError, scoring.ScoreError, FileExistsError) as error:
+    except (sources.SourceError, builder.BuildError, freeze.FreezeError, pilot.PilotError, scoring.ScoreError, analysis.AnalysisError, FileExistsError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
 

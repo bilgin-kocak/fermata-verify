@@ -4,7 +4,10 @@ version = "0.0.0"
 description = "Questions, hidden keys, the deterministic checker and the analysis for Fermata Verify"
 license = "Apache-2.0"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "matplotlib>=3.10",
+    "pyyaml>=6.0",
+]
 
 [project.scripts]
 fermata-bench = "fermata_bench.cli:main"
