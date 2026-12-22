@@ -29,6 +29,12 @@ export interface ArcNetwork {
   readonly usdc: Address;
   readonly gatewayWallet: Address;
   readonly gatewayDomain: number;
+  /**
+   * Circle Gateway API (balances, x402 transfers) and facilitator base. The SDK's constants
+   * (GATEWAY_API_TESTNET / GATEWAY_API_MAINNET in @circle-fin/x402-batching 4.0.0) and the
+   * facilitator URL in BUILD_PROMPT §3 agree on these hosts.
+   */
+  readonly gatewayApi: string;
   readonly mainnet: boolean;
 }
 
@@ -43,6 +49,7 @@ export const NETWORKS: Readonly<Record<ChainName, ArcNetwork>> = {
     usdc: "0x3600000000000000000000000000000000000000",
     gatewayWallet: "0x0077777d7EBA4688BDeF3E311b846F25870A19B9",
     gatewayDomain: 26,
+    gatewayApi: "https://gateway-api-testnet.circle.com",
     mainnet: false,
   },
   arc: {
@@ -55,6 +62,7 @@ export const NETWORKS: Readonly<Record<ChainName, ArcNetwork>> = {
     usdc: "0x3600000000000000000000000000000000000000",
     gatewayWallet: "0x77777777Dcc4d5A8B6E418Fd04D8997ef11000eE",
     gatewayDomain: 26,
+    gatewayApi: "https://gateway-api.circle.com",
     mainnet: true,
   },
 };

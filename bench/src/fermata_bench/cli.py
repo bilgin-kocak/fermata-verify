@@ -7,6 +7,7 @@
     uv run fermata-bench build --sources DIR
     uv run fermata-bench freeze
     uv run fermata-bench verify-freeze
+    uv run fermata-bench score --run data/runs/<run_id> [--keys PATH --questions PATH]
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import build as builder, exclusions, freeze, paths, seed as seeds, sources
+from . import build as builder, exclusions, freeze, paths, score as scoring, seed as seeds, sources
 
 
 def cmd_seed(_: argparse.Namespace) -> int:
@@ -67,6 +68,16 @@ def cmd_verify(_: argparse.Namespace) -> int:
     return 1 if problems else 0
 
 
+def cmd_score(args: argparse.Namespace) -> int:
+    run_dir = Path(args.run_dir)
+    replies = Path(args.replies) if args.replies else paths.PRIVATE / "runs" / run_dir.name / "replies.jsonl"
+    out = scoring.score_run(run_dir, replies, Path(args.keys), Path(args.questions))
+    for service, counts in sorted(scoring.tally(out).items()):
+        print(f"{service}: {json.dumps(counts, sort_keys=True)}")
+    print(f"wrote {out}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="fermata-bench", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -85,10 +96,16 @@ def main(argv: list[str] | None = None) -> int:
     build.set_defaults(run=cmd_build)
     sub.add_parser("freeze", help="write data/freeze.json").set_defaults(run=cmd_freeze)
     sub.add_parser("verify-freeze", help="check the frozen files").set_defaults(run=cmd_verify)
+    score = sub.add_parser("score", help="score a run's ledger with the checker")
+    score.add_argument("--run", dest="run_dir", required=True, help="run folder, data/runs/<run_id>")
+    score.add_argument("--replies", help="private replies (default data/private/runs/<run_id>/replies.jsonl)")
+    score.add_argument("--keys", default=str(paths.KEYS), help="answer keys (default the hidden keys)")
+    score.add_argument("--questions", default=str(paths.QUESTIONS), help="questions (default the hidden questions)")
+    score.set_defaults(run=cmd_score)
     args = parser.parse_args(argv)
     try:
         return args.run(args)
-    except (sources.SourceError, builder.BuildError, freeze.FreezeError, FileExistsError) as error:
+    except (sources.SourceError, builder.BuildError, freeze.FreezeError, scoring.ScoreError, FileExistsError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
 

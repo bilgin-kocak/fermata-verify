@@ -100,3 +100,48 @@ One short entry per milestone.
 - No payments, deployments or publication. The only requests were the 121 above, to free public
   sources.
 
+## M3: Buyer on testnet (2026-12-22, in progress)
+
+Built and tested offline. The Arc testnet run is next: it waits for testnet USDC on the buyer
+address.
+
+- **Payer** (`buyer/src/payer.ts`, `budget.ts`): our own flow on the SDK's signing schemes, not
+  `GatewayClient.pay()` (PORTING_NOTES row 38). The flow, one call at a time:
+  - Read the 402 requirements and pick the Arc USDC option for the service's rail: Gateway, at
+    the highest batching version, or vanilla `exact`.
+  - Reserve the price under both caps, then sign. The signer itself refuses any other amount.
+  - Journal the signed call, send it once, and record what the seller says happened.
+  - Failures before payment are retried, up to 4 attempts. Nothing is resent after signing.
+- **Runner** (`buyer/src/runner.ts`, command `run.ts`):
+  - The plan is numbered by service, question and rep, and `sampled(n)` comes from that number.
+  - Repetition 1 of every call runs before repetition 2. Within a repetition, calls run in the
+    seed's order, at most 2 at a time per service.
+  - It resumes from the ledger. A call signed but never recorded is counted as paid and not
+    called again (row 39).
+  - The budget starts from what the run has already signed. `--dry-run` loads no key.
+  - Bodies and reply text stay in `data/private/runs/<id>/`. The ledger holds their SHA-256.
+- **Adapters** (`adapters.ts`, `mock-adapters.ts`): `prepare(question)` returns
+  `{url, method, headers, body}` and `extract(response)` returns text ending in an `ANSWER:` line.
+  Answer adapters send the question with the protocol's FORMAT instruction. Data adapters map
+  `spec` to a series and period, and write the `ANSWER:` line themselves.
+- **Settlement and reconciliation** (`settlement.ts`, `reconcile.ts`):
+  - The poller follows each payment, by transfer id or by payer and nonce, until it is
+    `completed` or `failed`. Vanilla payments are followed by their transaction receipt.
+  - The reconciliation compares the ledger's `paid_usd` with the change in the Gateway balance,
+    and vanilla payments with the wallet balance.
+- **Mock sellers** (`mock-sellers.ts`, command `serve-mocks.ts`): answer, data,
+  fails-after-payment and wrong-period, all behind the SDK's `createGatewayMiddleware`. They
+  answer from six made-up fixture questions (`buyer/fixtures/mock/`), never the benchmark's.
+- **Scoring** (`fermata-bench score`): runs the frozen checker on each paid reply and writes
+  `scored.jsonl`. Calls without a paid reply are `no_answer`.
+- **Tests:** 103 TypeScript and 140 Python, all offline.
+  - The mock sellers run behind the real middleware, with a local stand-in for the Gateway API.
+    The stand-in checks each EIP-712 signature and refuses a nonce it has already settled.
+  - Covered: caps refused before signing, one paid send even when the connection drops,
+    fails-after-payment recorded as paid and failed, resume, the in-flight journal, a changed
+    plan refused, polling to completed and failed, reconciliation, and the dry run from the
+    command line.
+- **Testnet so far:** buyer and seller keys made for Arc testnet only (`data/private/testnet/`,
+  gitignored). The mock sellers were served against Circle's real testnet facilitator, and a dry
+  run read their quotes there: 48 calls at $0.001, $0.048 in all. Nothing was signed.
+- No mainnet use, no payments, nothing published.

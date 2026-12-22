@@ -1,0 +1,47 @@
+{
+  "_source": "GET https://gateway-api-testnet.circle.com/v1/x402/supported on 2026-12-22, Arc testnet kind only",
+  "kinds": [
+    {
+      "x402Version": 2,
+      "scheme": "exact",
+      "network": "eip155:5042002",
+      "extra": {
+        "name": "GatewayWalletBatched",
+        "version": "1",
+        "verifyingContract": "0x0077777d7eba4688bdef3e311b846f25870a19b9",
+        "minValiditySeconds": 604800,
+        "assets": [
+          {
+            "symbol": "USDC",
+            "address": "0x3600000000000000000000000000000000000000",
+            "decimals": 6,
+            "authorizationVersions": [
+              "1",
+              "2"
+            ]
+          },
+          {
+            "symbol": "cirBTC",
+            "address": "0xf0c4a4ce82a5746abaad9425360ab04fbba432bf",
+            "decimals": 8,
+            "authorizationVersions": [
+              "2"
+            ]
+          },
+          {
+            "symbol": "EURC",
+            "address": "0x89b50855aa3be2f677cd6303cec089b5f319d72a",
+            "decimals": 6,
+            "authorizationVersions": [
+              "2"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "extensions": [],
+  "signers": {
+    "eip155:*": []
+  }
+}

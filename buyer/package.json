@@ -10,10 +10,14 @@
   },
   "scripts": {
     "discover": "node --max-http-header-size=65536 src/discover.ts",
+    "run": "node --max-http-header-size=65536 src/run.ts",
+    "mock-sellers": "node src/serve-mocks.ts",
+    "wallet": "node src/wallet.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "devDependencies": {
+    "@types/express": "5.0.6",
     "@types/node": "^22.20.8",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
@@ -21,6 +25,8 @@
   "dependencies": {
     "@circle-fin/x402-batching": "4.0.0",
     "@x402/core": "2.34.0",
+    "@x402/evm": "2.34.0",
+    "express": "5.3.0",
     "viem": "2.58.15",
     "yaml": "2.9.1"
   }
