@@ -1,0 +1,20 @@
+{
+  "name": "@fermata-verify/site",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "The static scores site, built from published Fermata Verify results",
+  "scripts": {
+    "build": "node src/build.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "marked": "18.4.4"
+  }
+}
