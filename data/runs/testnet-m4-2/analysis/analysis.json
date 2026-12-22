@@ -1,0 +1,1565 @@
+{
+  "run_id": "testnet-m4-2",
+  "kind": "mock",
+  "network": "eip155:5042002",
+  "split": null,
+  "plan": null,
+  "repetitions": 2,
+  "questions": 6,
+  "questions_sha256": "5c7fcdff03b4f9cea28187be79ea77a366308bcd97ad0e4b11d913036457e8e3",
+  "complete": true,
+  "missing_calls": 0,
+  "method": {
+    "accuracy_interval": {
+      "kind": "percentile bootstrap over questions",
+      "level": 0.95,
+      "resamples": 10000,
+      "seed": 0
+    },
+    "cost": "USDC charged: paid calls less failed settlements, plus signed calls the poller found charged",
+    "recommendation": {
+      "split": "A",
+      "min_accuracy": 0.95,
+      "rank_qualifying_by": [
+        "cost_per_correct_usd asc",
+        "accuracy desc",
+        "median_latency_s asc",
+        "service_id asc"
+      ],
+      "rank_others_by": [
+        "accuracy desc",
+        "cost_per_correct_usd asc",
+        "median_latency_s asc",
+        "service_id asc"
+      ],
+      "pick": "rank 1",
+      "runner_up": "rank 2",
+      "confirm_on": "B",
+      "confirmed_if": "the same ranking, applied to the split-B results of the pick and the runner-up, ranks the pick first"
+    }
+  },
+  "totals": {
+    "planned_calls": 60,
+    "paid_calls": 60,
+    "cost_usd": "0.060000",
+    "correct": 36,
+    "wrong": 12,
+    "abstained": 0,
+    "no_answer": 12,
+    "paid_not_delivered": 12,
+    "latency_s": {
+      "median_sampled": 0.29,
+      "median_unsampled": 0.175,
+      "sampled_calls": 19,
+      "unsampled_calls": 41,
+      "correct_sampled": 13,
+      "correct_unsampled": 23
+    }
+  },
+  "reconciliation": {
+    "by_settlement": {
+      "completed": 60
+    },
+    "gateway": {
+      "ledger_paid_usd": "0.060000",
+      "balance_change_usd": "0.060000",
+      "open_usd": "0.000000",
+      "difference_usd": "0.000000",
+      "within_tolerance": true
+    },
+    "vanilla": {
+      "ledger_paid_usd": "0.000000",
+      "balance_change_usd": "0.000000",
+      "open_usd": "0.000000",
+      "difference_usd": "0.000000",
+      "within_tolerance": true
+    },
+    "tolerance_usd": "0.001000"
+  },
+  "cells": [
+    {
+      "service_id": "mock-answer",
+      "name": "mock-answer",
+      "family": "fed_funds",
+      "n": 2,
+      "questions": 1,
+      "correct": 2,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 0,
+      "wrong_period": 0,
+      "no_answer_by_cause": {},
+      "paid_not_delivered": 0,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 1.0,
+      "accuracy_fraction": "2/2",
+      "accuracy_interval": {
+        "estimate": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 1
+      },
+      "cost_usd": "0.002000",
+      "cost_per_correct_usd": "0.001000",
+      "median_latency_s": 0.22649999999999998,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 2
+      }
+    },
+    {
+      "service_id": "mock-answer",
+      "name": "mock-answer",
+      "family": "tenk_filing",
+      "n": 4,
+      "questions": 2,
+      "correct": 4,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 0,
+      "wrong_period": 0,
+      "no_answer_by_cause": {},
+      "paid_not_delivered": 0,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 1.0,
+      "accuracy_fraction": "4/4",
+      "accuracy_interval": {
+        "estimate": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 2
+      },
+      "cost_usd": "0.004000",
+      "cost_per_correct_usd": "0.001000",
+      "median_latency_s": 0.264,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 4
+      }
+    },
+    {
+      "service_id": "mock-answer",
+      "name": "mock-answer",
+      "family": "tenk_net_income",
+      "n": 2,
+      "questions": 1,
+      "correct": 2,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 0,
+      "wrong_period": 0,
+      "no_answer_by_cause": {},
+      "paid_not_delivered": 0,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 1.0,
+      "accuracy_fraction": "2/2",
+      "accuracy_interval": {
+        "estimate": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 1
+      },
+      "cost_usd": "0.002000",
+      "cost_per_correct_usd": "0.001000",
+      "median_latency_s": 0.1565,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 2
+      }
+    },
+    {
+      "service_id": "mock-answer",
+      "name": "mock-answer",
+      "family": "tenk_revenue",
+      "n": 2,
+      "questions": 1,
+      "correct": 2,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 0,
+      "wrong_period": 0,
+      "no_answer_by_cause": {},
+      "paid_not_delivered": 0,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 1.0,
+      "accuracy_fraction": "2/2",
+      "accuracy_interval": {
+        "estimate": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 1
+      },
+      "cost_usd": "0.002000",
+      "cost_per_correct_usd": "0.001000",
+      "median_latency_s": 0.2945,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 2
+      }
+    },
+    {
+      "service_id": "mock-answer",
+      "name": "mock-answer",
+      "family": "treasury_10y",
+      "n": 2,
+      "questions": 1,
+      "correct": 2,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 0,
+      "wrong_period": 0,
+      "no_answer_by_cause": {},
+      "paid_not_delivered": 0,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 1.0,
+      "accuracy_fraction": "2/2",
+      "accuracy_interval": {
+        "estimate": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 1
+      },
+      "cost_usd": "0.002000",
+      "cost_per_correct_usd": "0.001000",
+      "median_latency_s": 0.279,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 2
+      }
+    },
+    {
+      "service_id": "mock-answer-tls13",
+      "name": "mock-answer-tls13",
+      "family": "fed_funds",
+      "n": 2,
+      "questions": 1,
+      "correct": 2,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 0,
+      "wrong_period": 0,
+      "no_answer_by_cause": {},
+      "paid_not_delivered": 0,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 1.0,
+      "accuracy_fraction": "2/2",
+      "accuracy_interval": {
+        "estimate": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 1
+      },
+      "cost_usd": "0.002000",
+      "cost_per_correct_usd": "0.001000",
+      "median_latency_s": 0.21750000000000003,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 2
+      }
+    },
+    {
+      "service_id": "mock-answer-tls13",
+      "name": "mock-answer-tls13",
+      "family": "tenk_filing",
+      "n": 4,
+      "questions": 2,
+      "correct": 4,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 0,
+      "wrong_period": 0,
+      "no_answer_by_cause": {},
+      "paid_not_delivered": 0,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 1.0,
+      "accuracy_fraction": "4/4",
+      "accuracy_interval": {
+        "estimate": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 2
+      },
+      "cost_usd": "0.004000",
+      "cost_per_correct_usd": "0.001000",
+      "median_latency_s": 0.187,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 4
+      }
+    },
+    {
+      "service_id": "mock-answer-tls13",
+      "name": "mock-answer-tls13",
+      "family": "tenk_net_income",
+      "n": 2,
+      "questions": 1,
+      "correct": 2,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 0,
+      "wrong_period": 0,
+      "no_answer_by_cause": {},
+      "paid_not_delivered": 0,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 1.0,
+      "accuracy_fraction": "2/2",
+      "accuracy_interval": {
+        "estimate": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 1
+      },
+      "cost_usd": "0.002000",
+      "cost_per_correct_usd": "0.001000",
+      "median_latency_s": 0.16099999999999998,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 2
+      }
+    },
+    {
+      "service_id": "mock-answer-tls13",
+      "name": "mock-answer-tls13",
+      "family": "tenk_revenue",
+      "n": 2,
+      "questions": 1,
+      "correct": 2,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 0,
+      "wrong_period": 0,
+      "no_answer_by_cause": {},
+      "paid_not_delivered": 0,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 1.0,
+      "accuracy_fraction": "2/2",
+      "accuracy_interval": {
+        "estimate": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 1
+      },
+      "cost_usd": "0.002000",
+      "cost_per_correct_usd": "0.001000",
+      "median_latency_s": 0.21799999999999997,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 2
+      }
+    },
+    {
+      "service_id": "mock-answer-tls13",
+      "name": "mock-answer-tls13",
+      "family": "treasury_10y",
+      "n": 2,
+      "questions": 1,
+      "correct": 2,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 0,
+      "wrong_period": 0,
+      "no_answer_by_cause": {},
+      "paid_not_delivered": 0,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 1.0,
+      "accuracy_fraction": "2/2",
+      "accuracy_interval": {
+        "estimate": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 1
+      },
+      "cost_usd": "0.002000",
+      "cost_per_correct_usd": "0.001000",
+      "median_latency_s": 0.20450000000000002,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 2
+      }
+    },
+    {
+      "service_id": "mock-data",
+      "name": "mock-data",
+      "family": "fed_funds",
+      "n": 2,
+      "questions": 1,
+      "correct": 2,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 0,
+      "wrong_period": 0,
+      "no_answer_by_cause": {},
+      "paid_not_delivered": 0,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 1.0,
+      "accuracy_fraction": "2/2",
+      "accuracy_interval": {
+        "estimate": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 1
+      },
+      "cost_usd": "0.002000",
+      "cost_per_correct_usd": "0.001000",
+      "median_latency_s": 0.22599999999999998,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 2
+      }
+    },
+    {
+      "service_id": "mock-data",
+      "name": "mock-data",
+      "family": "tenk_filing",
+      "n": 4,
+      "questions": 2,
+      "correct": 4,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 0,
+      "wrong_period": 0,
+      "no_answer_by_cause": {},
+      "paid_not_delivered": 0,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 1.0,
+      "accuracy_fraction": "4/4",
+      "accuracy_interval": {
+        "estimate": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 2
+      },
+      "cost_usd": "0.004000",
+      "cost_per_correct_usd": "0.001000",
+      "median_latency_s": 0.2245,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 4
+      }
+    },
+    {
+      "service_id": "mock-data",
+      "name": "mock-data",
+      "family": "tenk_net_income",
+      "n": 2,
+      "questions": 1,
+      "correct": 2,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 0,
+      "wrong_period": 0,
+      "no_answer_by_cause": {},
+      "paid_not_delivered": 0,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 1.0,
+      "accuracy_fraction": "2/2",
+      "accuracy_interval": {
+        "estimate": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 1
+      },
+      "cost_usd": "0.002000",
+      "cost_per_correct_usd": "0.001000",
+      "median_latency_s": 0.24,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 2
+      }
+    },
+    {
+      "service_id": "mock-data",
+      "name": "mock-data",
+      "family": "tenk_revenue",
+      "n": 2,
+      "questions": 1,
+      "correct": 2,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 0,
+      "wrong_period": 0,
+      "no_answer_by_cause": {},
+      "paid_not_delivered": 0,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 1.0,
+      "accuracy_fraction": "2/2",
+      "accuracy_interval": {
+        "estimate": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 1
+      },
+      "cost_usd": "0.002000",
+      "cost_per_correct_usd": "0.001000",
+      "median_latency_s": 0.21100000000000002,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 2
+      }
+    },
+    {
+      "service_id": "mock-data",
+      "name": "mock-data",
+      "family": "treasury_10y",
+      "n": 2,
+      "questions": 1,
+      "correct": 2,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 0,
+      "wrong_period": 0,
+      "no_answer_by_cause": {},
+      "paid_not_delivered": 0,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 1.0,
+      "accuracy_fraction": "2/2",
+      "accuracy_interval": {
+        "estimate": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 1
+      },
+      "cost_usd": "0.002000",
+      "cost_per_correct_usd": "0.001000",
+      "median_latency_s": 0.2365,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 2
+      }
+    },
+    {
+      "service_id": "mock-fails-after-payment",
+      "name": "mock-fails-after-payment",
+      "family": "fed_funds",
+      "n": 2,
+      "questions": 1,
+      "correct": 0,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 2,
+      "wrong_period": 0,
+      "no_answer_by_cause": {
+        "paid_not_delivered": 2
+      },
+      "paid_not_delivered": 2,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 0.0,
+      "accuracy_fraction": "0/2",
+      "accuracy_interval": {
+        "estimate": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 1
+      },
+      "cost_usd": "0.002000",
+      "cost_per_correct_usd": null,
+      "median_latency_s": 0.22799999999999998,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 2
+      }
+    },
+    {
+      "service_id": "mock-fails-after-payment",
+      "name": "mock-fails-after-payment",
+      "family": "tenk_filing",
+      "n": 4,
+      "questions": 2,
+      "correct": 0,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 4,
+      "wrong_period": 0,
+      "no_answer_by_cause": {
+        "paid_not_delivered": 4
+      },
+      "paid_not_delivered": 4,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 0.0,
+      "accuracy_fraction": "0/4",
+      "accuracy_interval": {
+        "estimate": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 2
+      },
+      "cost_usd": "0.004000",
+      "cost_per_correct_usd": null,
+      "median_latency_s": 0.3015,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 4
+      }
+    },
+    {
+      "service_id": "mock-fails-after-payment",
+      "name": "mock-fails-after-payment",
+      "family": "tenk_net_income",
+      "n": 2,
+      "questions": 1,
+      "correct": 0,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 2,
+      "wrong_period": 0,
+      "no_answer_by_cause": {
+        "paid_not_delivered": 2
+      },
+      "paid_not_delivered": 2,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 0.0,
+      "accuracy_fraction": "0/2",
+      "accuracy_interval": {
+        "estimate": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 1
+      },
+      "cost_usd": "0.002000",
+      "cost_per_correct_usd": null,
+      "median_latency_s": 0.22199999999999998,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 2
+      }
+    },
+    {
+      "service_id": "mock-fails-after-payment",
+      "name": "mock-fails-after-payment",
+      "family": "tenk_revenue",
+      "n": 2,
+      "questions": 1,
+      "correct": 0,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 2,
+      "wrong_period": 0,
+      "no_answer_by_cause": {
+        "paid_not_delivered": 2
+      },
+      "paid_not_delivered": 2,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 0.0,
+      "accuracy_fraction": "0/2",
+      "accuracy_interval": {
+        "estimate": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 1
+      },
+      "cost_usd": "0.002000",
+      "cost_per_correct_usd": null,
+      "median_latency_s": 0.22049999999999997,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 2
+      }
+    },
+    {
+      "service_id": "mock-fails-after-payment",
+      "name": "mock-fails-after-payment",
+      "family": "treasury_10y",
+      "n": 2,
+      "questions": 1,
+      "correct": 0,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 2,
+      "wrong_period": 0,
+      "no_answer_by_cause": {
+        "paid_not_delivered": 2
+      },
+      "paid_not_delivered": 2,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 0.0,
+      "accuracy_fraction": "0/2",
+      "accuracy_interval": {
+        "estimate": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 1
+      },
+      "cost_usd": "0.002000",
+      "cost_per_correct_usd": null,
+      "median_latency_s": 0.22150000000000003,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 2
+      }
+    },
+    {
+      "service_id": "mock-wrong-period",
+      "name": "mock-wrong-period",
+      "family": "fed_funds",
+      "n": 2,
+      "questions": 1,
+      "correct": 0,
+      "wrong": 2,
+      "abstained": 0,
+      "no_answer": 0,
+      "wrong_period": 2,
+      "no_answer_by_cause": {},
+      "paid_not_delivered": 0,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 0.0,
+      "accuracy_fraction": "0/2",
+      "accuracy_interval": {
+        "estimate": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 1
+      },
+      "cost_usd": "0.002000",
+      "cost_per_correct_usd": null,
+      "median_latency_s": 0.274,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 2
+      }
+    },
+    {
+      "service_id": "mock-wrong-period",
+      "name": "mock-wrong-period",
+      "family": "tenk_filing",
+      "n": 4,
+      "questions": 2,
+      "correct": 0,
+      "wrong": 4,
+      "abstained": 0,
+      "no_answer": 0,
+      "wrong_period": 4,
+      "no_answer_by_cause": {},
+      "paid_not_delivered": 0,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 0.0,
+      "accuracy_fraction": "0/4",
+      "accuracy_interval": {
+        "estimate": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 2
+      },
+      "cost_usd": "0.004000",
+      "cost_per_correct_usd": null,
+      "median_latency_s": 0.2115,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 4
+      }
+    },
+    {
+      "service_id": "mock-wrong-period",
+      "name": "mock-wrong-period",
+      "family": "tenk_net_income",
+      "n": 2,
+      "questions": 1,
+      "correct": 0,
+      "wrong": 2,
+      "abstained": 0,
+      "no_answer": 0,
+      "wrong_period": 2,
+      "no_answer_by_cause": {},
+      "paid_not_delivered": 0,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 0.0,
+      "accuracy_fraction": "0/2",
+      "accuracy_interval": {
+        "estimate": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 1
+      },
+      "cost_usd": "0.002000",
+      "cost_per_correct_usd": null,
+      "median_latency_s": 0.16749999999999998,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 2
+      }
+    },
+    {
+      "service_id": "mock-wrong-period",
+      "name": "mock-wrong-period",
+      "family": "tenk_revenue",
+      "n": 2,
+      "questions": 1,
+      "correct": 0,
+      "wrong": 2,
+      "abstained": 0,
+      "no_answer": 0,
+      "wrong_period": 2,
+      "no_answer_by_cause": {},
+      "paid_not_delivered": 0,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 0.0,
+      "accuracy_fraction": "0/2",
+      "accuracy_interval": {
+        "estimate": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 1
+      },
+      "cost_usd": "0.002000",
+      "cost_per_correct_usd": null,
+      "median_latency_s": 0.216,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 2
+      }
+    },
+    {
+      "service_id": "mock-wrong-period",
+      "name": "mock-wrong-period",
+      "family": "treasury_10y",
+      "n": 2,
+      "questions": 1,
+      "correct": 0,
+      "wrong": 2,
+      "abstained": 0,
+      "no_answer": 0,
+      "wrong_period": 2,
+      "no_answer_by_cause": {},
+      "paid_not_delivered": 0,
+      "refused_by_cap": 0,
+      "missing": 0,
+      "accuracy": 0.0,
+      "accuracy_fraction": "0/2",
+      "accuracy_interval": {
+        "estimate": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "level": 0.95,
+        "resamples": 10000,
+        "seed": 0,
+        "questions": 1
+      },
+      "cost_usd": "0.002000",
+      "cost_per_correct_usd": null,
+      "median_latency_s": 0.268,
+      "price_usd": {
+        "listed": null,
+        "quoted": [
+          "0.001000"
+        ],
+        "paid": [
+          "0.001000"
+        ],
+        "paid_differs_from_quoted": 0
+      },
+      "settlement_status": {
+        "completed": 2
+      }
+    }
+  ],
+  "services": [
+    {
+      "service_id": "mock-answer",
+      "name": "mock-answer",
+      "families": [
+        "fed_funds",
+        "tenk_filing",
+        "tenk_net_income",
+        "tenk_revenue",
+        "treasury_10y"
+      ],
+      "n": 12,
+      "correct": 12,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 0,
+      "paid_not_delivered": 0,
+      "cost_usd": "0.012000",
+      "cost_per_correct_usd": "0.001000",
+      "proofs": {
+        "sampled": 6,
+        "prove_status": {
+          "proved": 6
+        },
+        "presentations": 6
+      },
+      "latency_s": {
+        "median_sampled": 0.291,
+        "median_unsampled": 0.1935,
+        "sampled_calls": 6,
+        "unsampled_calls": 6,
+        "correct_sampled": 6,
+        "correct_unsampled": 6
+      }
+    },
+    {
+      "service_id": "mock-data",
+      "name": "mock-data",
+      "families": [
+        "fed_funds",
+        "tenk_filing",
+        "tenk_net_income",
+        "tenk_revenue",
+        "treasury_10y"
+      ],
+      "n": 12,
+      "correct": 12,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 0,
+      "paid_not_delivered": 0,
+      "cost_usd": "0.012000",
+      "cost_per_correct_usd": "0.001000",
+      "proofs": {
+        "sampled": 5,
+        "prove_status": {
+          "proved": 5
+        },
+        "presentations": 5
+      },
+      "latency_s": {
+        "median_sampled": 0.266,
+        "median_unsampled": 0.167,
+        "sampled_calls": 5,
+        "unsampled_calls": 7,
+        "correct_sampled": 5,
+        "correct_unsampled": 7
+      }
+    },
+    {
+      "service_id": "mock-fails-after-payment",
+      "name": "mock-fails-after-payment",
+      "families": [
+        "fed_funds",
+        "tenk_filing",
+        "tenk_net_income",
+        "tenk_revenue",
+        "treasury_10y"
+      ],
+      "n": 12,
+      "correct": 0,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 12,
+      "paid_not_delivered": 12,
+      "cost_usd": "0.012000",
+      "cost_per_correct_usd": null,
+      "proofs": {
+        "sampled": 5,
+        "prove_status": {
+          "proved": 5
+        },
+        "presentations": 5
+      },
+      "latency_s": {
+        "median_sampled": 0.3,
+        "median_unsampled": 0.163,
+        "sampled_calls": 5,
+        "unsampled_calls": 7,
+        "correct_sampled": 0,
+        "correct_unsampled": 0
+      }
+    },
+    {
+      "service_id": "mock-wrong-period",
+      "name": "mock-wrong-period",
+      "families": [
+        "fed_funds",
+        "tenk_filing",
+        "tenk_net_income",
+        "tenk_revenue",
+        "treasury_10y"
+      ],
+      "n": 12,
+      "correct": 0,
+      "wrong": 12,
+      "abstained": 0,
+      "no_answer": 0,
+      "paid_not_delivered": 0,
+      "cost_usd": "0.012000",
+      "cost_per_correct_usd": null,
+      "proofs": {
+        "sampled": 1,
+        "prove_status": {
+          "proved": 1
+        },
+        "presentations": 1
+      },
+      "latency_s": {
+        "median_sampled": 0.257,
+        "median_unsampled": 0.241,
+        "sampled_calls": 1,
+        "unsampled_calls": 11,
+        "correct_sampled": 0,
+        "correct_unsampled": 0
+      }
+    },
+    {
+      "service_id": "mock-answer-tls13",
+      "name": "mock-answer-tls13",
+      "families": [
+        "fed_funds",
+        "tenk_filing",
+        "tenk_net_income",
+        "tenk_revenue",
+        "treasury_10y"
+      ],
+      "n": 12,
+      "correct": 12,
+      "wrong": 0,
+      "abstained": 0,
+      "no_answer": 0,
+      "paid_not_delivered": 0,
+      "cost_usd": "0.012000",
+      "cost_per_correct_usd": "0.001000",
+      "proofs": {
+        "sampled": 2,
+        "prove_status": {
+          "unprovable": 2
+        },
+        "presentations": 0
+      },
+      "latency_s": {
+        "median_sampled": 0.155,
+        "median_unsampled": 0.198,
+        "sampled_calls": 2,
+        "unsampled_calls": 10,
+        "correct_sampled": 2,
+        "correct_unsampled": 10
+      }
+    }
+  ],
+  "recommendation": {
+    "fed_funds": {
+      "ranking": [
+        {
+          "service_id": "mock-answer-tls13",
+          "qualifies": true
+        },
+        {
+          "service_id": "mock-data",
+          "qualifies": true
+        },
+        {
+          "service_id": "mock-answer",
+          "qualifies": true
+        },
+        {
+          "service_id": "mock-fails-after-payment",
+          "qualifies": false
+        },
+        {
+          "service_id": "mock-wrong-period",
+          "qualifies": false
+        }
+      ],
+      "qualifying": 3,
+      "pick": "mock-answer-tls13",
+      "pick_qualifies": true,
+      "runner_up": "mock-data",
+      "pick_vs_runner_up": {
+        "a": "mock-answer-tls13",
+        "b": "mock-data",
+        "accuracy_diff": {
+          "estimate": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "level": 0.95,
+          "resamples": 10000,
+          "seed": 0,
+          "questions": 1
+        },
+        "wins": 0,
+        "losses": 0,
+        "ties": 1,
+        "sign_test_p": null
+      }
+    },
+    "tenk_filing": {
+      "ranking": [
+        {
+          "service_id": "mock-answer-tls13",
+          "qualifies": true
+        },
+        {
+          "service_id": "mock-data",
+          "qualifies": true
+        },
+        {
+          "service_id": "mock-answer",
+          "qualifies": true
+        },
+        {
+          "service_id": "mock-wrong-period",
+          "qualifies": false
+        },
+        {
+          "service_id": "mock-fails-after-payment",
+          "qualifies": false
+        }
+      ],
+      "qualifying": 3,
+      "pick": "mock-answer-tls13",
+      "pick_qualifies": true,
+      "runner_up": "mock-data",
+      "pick_vs_runner_up": {
+        "a": "mock-answer-tls13",
+        "b": "mock-data",
+        "accuracy_diff": {
+          "estimate": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "level": 0.95,
+          "resamples": 10000,
+          "seed": 0,
+          "questions": 2
+        },
+        "wins": 0,
+        "losses": 0,
+        "ties": 2,
+        "sign_test_p": null
+      }
+    },
+    "tenk_net_income": {
+      "ranking": [
+        {
+          "service_id": "mock-answer",
+          "qualifies": true
+        },
+        {
+          "service_id": "mock-answer-tls13",
+          "qualifies": true
+        },
+        {
+          "service_id": "mock-data",
+          "qualifies": true
+        },
+        {
+          "service_id": "mock-wrong-period",
+          "qualifies": false
+        },
+        {
+          "service_id": "mock-fails-after-payment",
+          "qualifies": false
+        }
+      ],
+      "qualifying": 3,
+      "pick": "mock-answer",
+      "pick_qualifies": true,
+      "runner_up": "mock-answer-tls13",
+      "pick_vs_runner_up": {
+        "a": "mock-answer",
+        "b": "mock-answer-tls13",
+        "accuracy_diff": {
+          "estimate": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "level": 0.95,
+          "resamples": 10000,
+          "seed": 0,
+          "questions": 1
+        },
+        "wins": 0,
+        "losses": 0,
+        "ties": 1,
+        "sign_test_p": null
+      }
+    },
+    "tenk_revenue": {
+      "ranking": [
+        {
+          "service_id": "mock-data",
+          "qualifies": true
+        },
+        {
+          "service_id": "mock-answer-tls13",
+          "qualifies": true
+        },
+        {
+          "service_id": "mock-answer",
+          "qualifies": true
+        },
+        {
+          "service_id": "mock-wrong-period",
+          "qualifies": false
+        },
+        {
+          "service_id": "mock-fails-after-payment",
+          "qualifies": false
+        }
+      ],
+      "qualifying": 3,
+      "pick": "mock-data",
+      "pick_qualifies": true,
+      "runner_up": "mock-answer-tls13",
+      "pick_vs_runner_up": {
+        "a": "mock-data",
+        "b": "mock-answer-tls13",
+        "accuracy_diff": {
+          "estimate": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "level": 0.95,
+          "resamples": 10000,
+          "seed": 0,
+          "questions": 1
+        },
+        "wins": 0,
+        "losses": 0,
+        "ties": 1,
+        "sign_test_p": null
+      }
+    },
+    "treasury_10y": {
+      "ranking": [
+        {
+          "service_id": "mock-answer-tls13",
+          "qualifies": true
+        },
+        {
+          "service_id": "mock-data",
+          "qualifies": true
+        },
+        {
+          "service_id": "mock-answer",
+          "qualifies": true
+        },
+        {
+          "service_id": "mock-fails-after-payment",
+          "qualifies": false
+        },
+        {
+          "service_id": "mock-wrong-period",
+          "qualifies": false
+        }
+      ],
+      "qualifying": 3,
+      "pick": "mock-answer-tls13",
+      "pick_qualifies": true,
+      "runner_up": "mock-data",
+      "pick_vs_runner_up": {
+        "a": "mock-answer-tls13",
+        "b": "mock-data",
+        "accuracy_diff": {
+          "estimate": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "level": 0.95,
+          "resamples": 10000,
+          "seed": 0,
+          "questions": 1
+        },
+        "wins": 0,
+        "losses": 0,
+        "ties": 1,
+        "sign_test_p": null
+      }
+    }
+  }
+}

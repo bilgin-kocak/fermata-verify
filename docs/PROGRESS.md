@@ -333,3 +333,43 @@ testnet facilitator.
   encrypted to the operator's SSH key (`scripts/private-bundle.sh`, 238 files), and
   `verify-freeze` printed `freeze ok` there. That machine, which reaches the sellers directly,
   runs the pilot and split A with [RUNNING.md](RUNNING.md).
+
+## M6: Scoring and analysis (2026-12-22), built before the paid run
+
+The paid run has not happened yet, so M6's code was built and tested on synthetic runs and on the
+committed testnet runs. The real scoring happens after split A, on the run machine (RUNNING.md
+steps 8 and 9).
+
+- **`fermata-bench analyze`** (`bench/src/fermata_bench/analyze.py`, `report.py`), ported from
+  harness-lab's `stats.py` and the AIsa study's `analyze.py`. For each service and family it
+  reports:
+  - n (calls planned), correct, wrong with `wrong_period`, abstained, and no_answer by cause;
+  - paid but not delivered;
+  - accuracy with a 95% bootstrap interval over questions (10,000 resamples, seed 0);
+  - cost and cost per correct answer, in exact USDC;
+  - median latency, and listed, quoted and paid prices.
+
+  Per run, it also reports proofs, the latency and correct share of sampled against unsampled
+  calls, and the reconciliation. The method is in [METHODOLOGY.md](METHODOLOGY.md).
+- **The recommendation rule** comes from `protocol.json` and applies on split A only. Costs are
+  ranked exactly, not as rounded. The pick and the runner-up are also compared question by
+  question (bootstrap and sign test). That comparison decides nothing.
+- **Split-B confirmation.** The protocol confirms each family's pick and runner-up, which is a set
+  of (service, family) cells; M5's `--services` could only pick whole services.
+  - `analyze` writes `confirmation-plan.json` with the cells and an estimate.
+  - `run.ts --plan` runs only those cells (`buyer/src/confirmation.ts`) and records the plan's
+    hash in the manifest.
+  - `analyze --confirm` applies the same ranking to split B and reports confirmed, not confirmed,
+    or not run. A lone pick is reported as compared with nothing.
+- **Charts:** one per family, as SVG and PNG. They show accuracy with its interval and cost per
+  correct answer, with the pick and runner-up marked. A rerun writes the same bytes.
+- **Sample:** [`data/runs/testnet-m4-2/analysis/`](../data/runs/testnet-m4-2/analysis/), mock
+  sellers on Arc testnet. There, `mock-fails-after-payment` is paid and never delivers: it is
+  charged for every call and is never picked. `mock-wrong-period` is wrong on every call, each
+  one flagged `wrong_period`.
+- **Checks.** The bootstrap and sign test give harness-lab's exact values on the same inputs.
+  matplotlib and PyYAML are now bench dependencies.
+- **Tests:** 174 TypeScript (4 new, for the plan) and 168 Python (21 new).
+- **Not done yet:**
+  - no real service scored, so no pick exists;
+  - the split-B spend needs its own approval once split A is analysed.

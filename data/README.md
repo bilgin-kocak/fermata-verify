@@ -20,7 +20,9 @@
   which would name questions.
 
 - `runs/`: ledgers and call records of runs in progress, one JSON line per call. They hold hashes
-  of response bodies, never the bodies themselves.
+  of response bodies, never the bodies themselves. `runs/<run>/analysis/` (M6) holds what
+  `fermata-bench analyze` writes: `analysis.json`, `tables.md`, `charts/` as SVG and PNG, and for
+  a split-A run the split-B `confirmation-plan.json` ([METHODOLOGY.md](../docs/METHODOLOGY.md)).
 - `published/<run_id>/`: what a published run contains (M8).
 - `private/`: **gitignored.** Discovery snapshots (`private/discovery/`, a cache for
   `discover --from`), the secret seed (`seed.hex`), the source snapshots the questions were built

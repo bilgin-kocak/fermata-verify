@@ -14,15 +14,15 @@ How it will work:
    record for every call, TLSNotary proofs for a random sample of calls committed in advance, and an
    anchor of the run on Arc.
 
-> **Status: M5, approved, waiting for the machine that runs it.** The 9 services picked at M1
-> are 8 since amendment 1, and 100 hidden questions with their keys are frozen in
-> `data/freeze.json`. The buyer has paid mock sellers on Arc testnet and reconciled to the cent,
-> and sampled calls to the mocks are proved with TLSNotary through a notary we run. Each real
-> service has an adapter. An unpaid dry run on Arc mainnet quoted split A at $15.996 for 504
-> calls, and spending up to $20 on it and a pilot is approved. It runs where the prover reaches
-> the sellers directly ([docs/RUNNING.md](docs/RUNNING.md)). No real service has been paid,
-> scored or proved yet, and no results are published. The table below is kept up to date as
-> milestones land.
+> **Status: M6 analysis built; the paid run is next.** The 9 services picked at M1 are 8 since
+> amendment 1, and 100 hidden questions with their keys are frozen in `data/freeze.json`. The
+> buyer has paid mock sellers on Arc testnet and reconciled to the cent, and sampled calls to the
+> mocks are proved with TLSNotary through a notary we run. Each real service has an adapter. An
+> unpaid dry run on Arc mainnet quoted split A at $15.996 for 504 calls, and spending up to $20 on
+> it and a pilot is approved. It runs where the prover reaches the sellers directly
+> ([docs/RUNNING.md](docs/RUNNING.md)). The analysis that applies the recommendation rule has
+> been tested on the testnet runs only. No real service has been paid, scored or proved yet, and
+> no results are published. The table below is kept up to date as milestones land.
 
 ## What's real vs planned
 
@@ -36,10 +36,11 @@ How it will work:
 | 100 hidden questions and keys from SEC EDGAR and FRED, deterministic checker, protocol frozen before any paid call | Real (M2), tested | `bench/`, [`docs/PROTOCOL.md`](docs/PROTOCOL.md), [`data/freeze.json`](data/freeze.json) |
 | Buyer with caps, ledger and settlement poller, tested on Arc testnet against mock sellers | Real (M3), tested offline and on Arc testnet | `buyer/`, `data/runs/testnet-m3-*` |
 | TLSNotary proofs for a committed sample of paid calls, verified offline; notary public key published | Real (M4), tested on Arc testnet against HTTPS mock sellers; no real seller proved yet | `attest/`, `buyer/src/prover.ts`, [`data/notary.json`](data/notary.json), `data/runs/testnet-m4-*` |
-| Adapters for the 9 shortlisted services, each scored only on the families it declares | Real (M5), tested against synthetic bodies in each provider's documented shape; no paid response seen yet | `buyer/src/adapters/`, `buyer/fixtures/adapters/` |
+| Adapters for the 8 shortlisted services, each scored only on the families it declares | Real (M5), tested against synthetic bodies in each provider's documented shape; no paid response seen yet | `buyer/src/adapters/`, `buyer/fixtures/adapters/` |
 | Mainnet dry run: every service's real 402 quote, nothing signed | Real (M5): split A quoted at $16.296 for 516 calls ($15.996 for 504 after amendment 1) | `buyer/src/run.ts --dry-run`, [`data/dry-runs/`](data/dry-runs/) |
-| First mainnet run: split A, 2 repetitions, sampled calls proved | Planned (M5), needs approval of the amount and a funded buyer wallet | `buyer/` |
-| Scoring and analysis | Planned (M6) | `bench/` |
+| First mainnet run: split A, 2 repetitions, sampled calls proved | Approved (up to $20 with a pilot); not run yet. It runs on a machine that reaches the sellers directly | `buyer/`, [`docs/RUNNING.md`](docs/RUNNING.md) |
+| Analysis: per service and family, counts, accuracy with a bootstrap interval, cost per correct answer, latency, prices; the recommendation rule; the split-B plan and confirmation; charts | Real (M6), tested on synthetic runs and on the testnet runs against mock sellers; no real service scored yet | `bench/src/fermata_bench/analyze.py`, [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md), [sample](data/runs/testnet-m4-2/analysis/tables.md) |
+| Split-B confirmation of each family's pick and runner-up | Planned: runs after split A, and its spend needs separate approval | `buyer/src/run.ts --plan` |
 | ScoreAnchor contract on Arc | Planned (M7), mainnet deploy needs approval | `contracts/` |
 | Published results: site, JSON, HTTP API, MCP server | Planned (M8) | `site/`, `api/`, `data/published/` |
 | Outside-agent example | Planned (M9) | `examples/outside-agent/` |
@@ -99,7 +100,12 @@ signs nothing.
 pnpm -C buyer run run --dry-run --split A
 ```
 
-The paid mainnet run, step by step, is in [docs/RUNNING.md](docs/RUNNING.md).
+The paid mainnet run, step by step, is in [docs/RUNNING.md](docs/RUNNING.md). A scored run is
+analysed with:
+
+```bash
+uv run fermata-bench analyze --run data/runs/<run_id>
+```
 
 Copy `.env.example` to `.env` for local settings. `.env` and `data/private/` are gitignored and
 must never be committed. The buyer defaults to Arc testnet and refuses mainnet unless

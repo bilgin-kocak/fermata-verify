@@ -6,7 +6,10 @@ Stated up front, not hidden. They apply to every published score.
   EDGAR, FRED, BLS). Open-ended research is not covered.
 - **One day's snapshot.** Services and prices change, so every score carries its run date.
 - **Wide intervals.** With 60 scoring and 40 confirmation questions spread across families, the
-  confidence intervals are wide.
+  confidence intervals are wide. The bootstrap over questions also gives a zero-width interval
+  when every call in a cell is correct (or every call is wrong). With 6 questions in a macro family
+  that is common, so such an interval shows no uncertainty the sample did not vary over, not
+  certainty.
 - **We run the notary.** TLSNotary proofs are made with a notary we operate. Independent notaries
   are planned.
 - **Notarized calls might be detectable.** A provider might tell notarized calls apart, for example

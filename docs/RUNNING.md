@@ -167,8 +167,49 @@ FERMATA_ALLOW_MAINNET=yes pnpm -C buyer run run poll --run-id mainnet-a-1
 FERMATA_ALLOW_MAINNET=yes pnpm -C buyer run run reconcile --run-id mainnet-a-1
 ```
 
-## 8. Don't publish yet
+## 8. Score and analyse split A
 
-`data/runs/pilot-1-*` and `data/runs/mainnet-a-1/` stay uncommitted until publishing is approved
-(M6 to M8). Raw responses and full presentations stay in `data/private/` and are never published:
+```bash
+uv run fermata-bench score --run data/runs/mainnet-a-1
+```
+
+```bash
+uv run fermata-bench analyze --run data/runs/mainnet-a-1
+```
+
+It prints each family's pick and runner-up, and the size and estimate of the split-B plan. The
+tables and charts are in `data/runs/mainnet-a-1/analysis/`
+([METHODOLOGY.md](METHODOLOGY.md#what-the-analysis-writes)).
+
+## 9. Split B: stop for approval
+
+The confirmation is a separate spend, approved in chat (PROTOCOL.md). It runs only each family's
+pick and runner-up, as listed in `confirmation-plan.json`. Dry-run the plan, which signs nothing,
+and bring its total to the chat:
+
+```bash
+pnpm -C buyer run run --dry-run --split B --plan ../data/runs/mainnet-a-1/analysis/confirmation-plan.json
+```
+
+Only after approval, and with enough left in Gateway (`pnpm -C buyer wallet balances`):
+
+```bash
+FERMATA_ALLOW_MAINNET=yes pnpm -C buyer run run --run-id mainnet-b-1 --prove --split B --plan ../data/runs/mainnet-a-1/analysis/confirmation-plan.json
+```
+
+Poll and reconcile as in step 7, with `--run-id mainnet-b-1`. Then score it, and analyse both
+runs together:
+
+```bash
+uv run fermata-bench score --run data/runs/mainnet-b-1
+```
+
+```bash
+uv run fermata-bench analyze --run data/runs/mainnet-a-1 --confirm data/runs/mainnet-b-1
+```
+
+## 10. Don't publish yet
+
+`data/runs/pilot-1-*`, `data/runs/mainnet-a-1/` and `data/runs/mainnet-b-1/` stay uncommitted
+until publishing is approved (M8). Raw responses and full presentations stay in `data/private/` and are never published:
 provider data may be licensed.
