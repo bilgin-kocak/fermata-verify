@@ -465,3 +465,38 @@ steps 8 and 9).
   - Nothing real is published and nothing is deployed: there are no real results until the paid
     run. The provider reports for it are the next stop ([RUNNING.md](RUNNING.md) step 11).
   - Publishing and deploying each need approval (steps 12 and 13).
+
+## M9: Outside agent and application material (2026-12-22), built on the testnet sample
+
+- **Outside-agent example** ([`examples/outside-agent/`](../examples/outside-agent/README.md)).
+  - A README for someone outside the project: install the Circle CLI, log in (the first login
+    creates the Arc wallet), fund it and deposit to Gateway; add the MCP server to Claude Code
+    (HTTP or stdio) or Claude Desktop (custom connector, or the config file for a local server);
+    ask; let the agent call `recommend_service`; inspect the service, estimate, then pay once with
+    `circle services pay ... --max-amount <max_amount_usd>`. The CLI's flags were read from
+    `@circle-fin/cli` 1.5.1's own help; the differences are PORTING_NOTES rows 71 to 75.
+  - `pay-recommended.mjs` does the same without an LLM and with no dependencies. With no request
+    it shows the input schema and stops; with a request it estimates and prints the pay command;
+    only `--pay` pays, once, capped at the published price, and a failed paid request is not sent
+    again. It refuses a wallet on another network than the score's.
+  - Its tests run it against the sample API with a stand-in for the Circle CLI that records each
+    call.
+- **Application facts** (`fermata-bench application-facts`, `bench/src/fermata_bench/facts.py`).
+  Numbers only, each read from a publication: runs, questions, calls, USDC charged and the
+  reconciliation, accuracy and cost-per-correct ranges, each family's pick with its split-B
+  status, sampled proofs by status with the latency of sampled and other calls, anchors, links. It
+  refuses to write the sample to `docs/APPLICATION_FACTS.md`, which stays a stub until a real run
+  is published.
+- **Demo storyboard** ([DEMO.md](DEMO.md)): the problem, a code tour with a file and line per
+  stop, live mainnet calls outside the frozen set, the scores changing when split B is published,
+  and the outside agent paying.
+- **Stranger test** ([STRANGER_TEST.md](STRANGER_TEST.md)): the procedure and the entry
+  template, with consent before anything is written. No test yet.
+- **README** in its final shape: what it is, what's live, using it from an agent, real vs
+  planned, what a reader can check in a published run, how to reproduce it, limitations, license,
+  and prior work (the harness-lab study, Fermata on Tempo and on Stellar).
+- **Tests:** 236 TypeScript (10 new, in the example), 198 Python (5 new), 6 Solidity.
+- **Not done yet:** everything that needs the paid run. The run itself, publishing, deploying,
+  the outside agent end to end on mainnet, the application facts, the stranger test and the demo
+  recording all follow it ([RUNNING.md](RUNNING.md) steps 6 to 14), and each spend, publication
+  and deployment needs approval.

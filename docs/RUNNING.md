@@ -306,3 +306,25 @@ curl -s "localhost:8787/v1/recommend?family=treasury_10y&max_price_usd=0.05"
 ```
 
 Where it runs needs approval: any host that runs a container image will do.
+
+## 14. After deploying: the outside agent, the facts, the demo
+
+With the server deployed at `https://<host>`, follow
+[`examples/outside-agent/README.md`](../examples/outside-agent/README.md) end to end on mainnet,
+from a Circle Agent Wallet that is not the buyer's: add the MCP server, ask, estimate, then pay
+one recommended call. That call spends mainnet USDC from that wallet, so it needs approval like
+any other spend. The script does the same without an LLM:
+
+```bash
+FERMATA_VERIFY_URL=https://<host> node examples/outside-agent/pay-recommended.mjs --family treasury_10y --max-price 0.05 --address <wallet> --query 'start_date=2025-06-02&end_date=2025-06-02'
+```
+
+Write the application facts from the publication and commit them:
+
+```bash
+uv run fermata-bench application-facts --site-url https://<host>
+```
+
+The stranger test ([`docs/STRANGER_TEST.md`](STRANGER_TEST.md)) is someone outside the project
+following the same README on their own; it is recorded only with their consent. The demo video
+follows [`docs/DEMO.md`](DEMO.md); its live calls are a separate spend to approve.
