@@ -1,0 +1,13 @@
+{
+  "network": "eip155:5042002",
+  "chain_id": 5042002,
+  "contract": "0xFd82924Cb8652e2F58f4f3E9e3C6673800882990",
+  "tx": "0x97f8bd5f86782ec10eee29faf25853f19f7a11ebdb95320cb1f90d2645d20fbb",
+  "block": 78693939,
+  "block_timestamp": 1797954894,
+  "publisher": "0x11874f92dEBb533a3cd4f796A1F15adD1306177B",
+  "root": "0x09a1c8cd81ec0cbdd7c8ae065184ac8b8053a94b7871d9a3e0fb15e03e0485cc",
+  "uri": "urn:fermata-verify:run:testnet-m4-2",
+  "file": "run.json",
+  "explorer": "https://explorer.testnet.arc.io/tx/0x97f8bd5f86782ec10eee29faf25853f19f7a11ebdb95320cb1f90d2645d20fbb"
+}
