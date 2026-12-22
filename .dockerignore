@@ -1,0 +1,19 @@
+# An allow-list: only what the image needs enters the build context. .env, data/private/ and
+# the unpublished runs in data/runs/ never do.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!api/package.json
+!api/src/
+!site/package.json
+!site/src/
+!site/assets/
+!docs/METHODOLOGY.md
+!docs/PROTOCOL.md
+!docs/LIMITATIONS.md
+!docs/DISPUTES.md
+!docs/ANCHOR.md
+!data/notary.json
+!data/published/
+!data/sample/
