@@ -11,6 +11,18 @@ testnet sample (`data/sample/`), and the MCP server is added to Claude Code. Not
 spends mainnet USDC. Record the screen with Cmd+Shift+5 and cut the wait for the settlement batch
 in editing.
 
+**The recorded video (2026-12-23).** It covers this storyboard in ten short chapters, about 4:40,
+and its run is [`data/runs/testnet-demo-video-1/`](../data/runs/testnet-demo-video-1/): 30 calls to
+our test sellers at 0.001 test USDC each, all settled in one Arc testnet transaction
+(`0xaf87f975…6ef878`), the ledger reconciled with a difference of zero, 13 sampled calls proved, and
+the run file anchored (`0x897a5d18…303bd`). It was recorded with `scripts/demo-testnet.sh --pause` at
+commit `9e52321`. Every shot is a real recording of the code, a terminal or the Arc testnet
+explorer; the 15 min 38 s wait for the Gateway batch is cut and part 3 plays at 2.5× speed, both
+marked on screen. The discovery shot reads Circle's Arc mainnet catalog read only, with nothing paid,
+and the agent shot reads the sample publication in `data/sample/` (run `testnet-m4-2`). The narration
+is an AI voice (ElevenLabs) reading the video's transcript, which lists where each part is in the
+code.
+
 ## 1. The problem, in one sentence (0:00–0:20)
 
 > An agent paying for data per call can see that a service answered, but not whether the answer
