@@ -203,10 +203,10 @@ More in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
   [harness-lab, `studies/2026-11-28-aisa-cost-per-verified-answer`](https://github.com/bilgin-kocak/harness-lab/tree/main/studies/2026-11-28-aisa-cost-per-verified-answer).
   The checker, the question builder, the analysis and the ledger discipline come from it.
 - Fermata, pay on proof for machine payments: the payment is held, the seller's HTTPS response is
-  recorded with TLSNotary, and the hold is released only when that record passes a delivery check.
-  It was built first on Tempo, [fermata](https://github.com/bilgin-kocak/fermata), then ported to
-  Stellar, [fermata-stellar](https://github.com/bilgin-kocak/fermata-stellar), whose attestor
-  this project trims and reuses. Fermata Verify takes only the evidence: it holds no payment.
+  recorded with TLSNotary, and the hold is released only when that record passes a delivery check
+  ([fermata](https://github.com/bilgin-kocak/fermata)). Its attestor,
+  [`fermata-attest`](https://github.com/bilgin-kocak/fermata-stellar), is trimmed and reused here
+  as `attest/`. Fermata Verify takes only the evidence: it holds no payment.
 
 ## License
 
