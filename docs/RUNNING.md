@@ -10,6 +10,9 @@ The machine must reach the sellers directly. Through a proxy that re-terminates 
 containers this project was built in, the proofs would be of the proxy's connection and cannot be
 made ([PORTING_NOTES.md](PORTING_NOTES.md) row 54).
 
+To have Claude Code run these steps on that machine, with the same approvals and stop points, see
+[RUN_WITH_CLAUDE.md](RUN_WITH_CLAUDE.md).
+
 ## 1. Set up
 
 Requirements: git, Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22.19+ with pnpm 10,
