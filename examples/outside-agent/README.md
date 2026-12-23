@@ -232,8 +232,9 @@ node pay-recommended.mjs --family treasury_10y --max-price 0.05 --address $W --q
 ```
 
 `node pay-recommended.mjs --help` lists every option. It exits 0 when it estimated or paid, 1 when
-no service meets your limits or a step failed, 2 on a usage error, and 3 after showing the input
-schema.
+no service meets your limits, 2 on a usage error or a failed step (or the Circle CLI's own exit
+code), 3 after showing the input schema, and 4 when the Circle CLI is not installed: the
+recommendation is shown and nothing is paid.
 
 Its tests (`pnpm -C examples/outside-agent test`) run it against the sample publication with a
 stand-in for the Circle CLI that records each call. They check that nothing is paid without

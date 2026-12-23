@@ -66,6 +66,8 @@ One command, `scripts/demo-testnet.sh --pause`; Enter moves to the next part.
    --address <wallet>`, which shows the recommendation and the `circle services pay ...
    --max-amount <price>` command it would run. Paying it needs a Circle Agent Wallet logged in on
    Arc testnet (`circle wallet login`, with your email); show the payment only if that is set up.
+   Without the Circle CLI the script shows the recommendation, says the CLI is not installed and
+   stops with nothing paid: that is enough for the video.
 3. Say what the first milestone adds: the same flow against the real services on Arc mainnet.
 
 ## Close (4:50–5:00)

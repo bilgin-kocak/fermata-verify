@@ -103,6 +103,19 @@ describe("pay-recommended against the sample", () => {
     expect(r.calls).toEqual([["services", "inspect", "https://localhost:4444/answer", "-X", "POST", "--output", "json"]]);
   }, 30_000);
 
+  it("says the Circle CLI is not installed, after the recommendation, and pays nothing", () => {
+    const log = join(mkdtempSync(join(tmpdir(), "no-circle-")), "calls.jsonl");
+    const r = spawnSync(process.execPath, [SCRIPT, "--api", api, "--circle", join(tmpdir(), "no-such-circle-cli"), "--family", "fed_funds", "--address", WALLET], {
+      env: { ...process.env, FAKE_CIRCLE_LOG: log },
+      encoding: "utf8",
+    });
+    expect(r.status, r.stderr).toBe(4);
+    expect(r.stdout).toContain("Recommended for fed_funds:");
+    expect(r.stdout).toContain("is not installed, so this stops here and nothing was paid");
+    expect(r.stderr).not.toContain("error:");
+    expect(existsSync(log)).toBe(false);
+  }, 30_000);
+
   it("refuses a wallet on another network than the scores", () => {
     const r = run(["--family", "fed_funds", "--address", WALLET, "--chain", "ARC", "-d", BODY, "--pay"]);
     expect(r.status).toBe(2);

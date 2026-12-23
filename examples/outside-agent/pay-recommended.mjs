@@ -88,6 +88,22 @@ function fail(message, code = 2) {
   return code;
 }
 
+/** The exit code when the Circle CLI is not installed: the recommendation was shown, nothing paid. */
+export const NO_CLI = 4;
+
+/** Run the Circle CLI. Returns its result, or an exit code when it could not be started. */
+function runCircle(circle, args) {
+  const r = spawnSync(circle, args, { stdio: "inherit" });
+  if (!r.error) return r;
+  if (r.error.code === "ENOENT") {
+    console.log(`\nThe Circle CLI (${circle}) is not installed, so this stops here and nothing was paid.`);
+    console.log("The recommendation above is what an agent would pay. To go on: npm install -g @circle-fin/cli,");
+    console.log("then log in to your Circle Agent Wallet (circle wallet login, with your email).");
+    return NO_CLI;
+  }
+  return fail(`could not run ${circle}: ${r.error.message}`);
+}
+
 function percent(x) {
   return x === null || x === undefined ? "n/a" : `${Number((100 * x).toFixed(1))}%`;
 }
@@ -169,16 +185,16 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     console.log("No request given (-d for a body, --query for parameters). What the service takes:\n");
     const inspect = ["services", "inspect", rec.service.resource_url, "--output", "json"];
     if (rec.service.method) inspect.splice(3, 0, "-X", rec.service.method);
-    const r = spawnSync(circle, inspect, { stdio: "inherit" });
-    if (r.error) return fail(`could not run ${circle}: ${r.error.message}`);
+    const r = runCircle(circle, inspect);
+    if (typeof r === "number") return r;
     return r.status === 0 ? 3 : r.status ?? 2;
   }
 
   // 4. Ask the seller for its current terms, without paying.
   const options = { address: values.address, chain, data: values.data, query: values.query };
   console.log("Current payment requirements (nothing is paid):");
-  const estimate = spawnSync(circle, payArgs(rec, { ...options, estimate: true }), { stdio: "inherit" });
-  if (estimate.error) return fail(`could not run ${circle}: ${estimate.error.message}`);
+  const estimate = runCircle(circle, payArgs(rec, { ...options, estimate: true }));
+  if (typeof estimate === "number") return estimate;
   if (estimate.status !== 0) return fail("the estimate failed, so nothing was paid", estimate.status ?? 2);
 
   const pay = payArgs(rec, { ...options, estimate: false });
@@ -189,8 +205,8 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
 
   // 5. Pay, once. A failed paid call is not sent again.
   console.log(`\nPaying at most ${plainUsd(rec.payment.max_amount_usd)} USDC:`);
-  const paid = spawnSync(circle, pay, { stdio: "inherit" });
-  if (paid.error) return fail(`could not run ${circle}: ${paid.error.message}`);
+  const paid = runCircle(circle, pay);
+  if (typeof paid === "number") return paid;
   if (paid.status !== 0) return fail("the paid request failed; it was not sent again. The Circle CLI keeps a debug log in ~/.circle-cli/payments/", paid.status ?? 2);
   return 0;
 }

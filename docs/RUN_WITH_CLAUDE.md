@@ -63,8 +63,9 @@ code. Then do every other step first, and leave that one for the report.
    Check it with `claude mcp list`.
 5. **The script without an LLM,** against the local API, estimate only:
    `FERMATA_VERIFY_URL=http://localhost:8787 node examples/outside-agent/pay-recommended.mjs --family fed_funds --address 0x0000000000000000000000000000000000000001`.
-   Restart the API for this step, and stop it afterwards. Exit code 3 (the schema is shown) or 1 (no
-   Circle CLI) is fine here: write down which one you got.
+   Restart the API for this step, and stop it afterwards. Exit code 3 (the schema is shown) or 4 (no
+   Circle CLI: the recommendation is shown, nothing is paid) is fine here: write down which one you
+   got.
 6. **Commit.** Commit any fix from step 2 and the rehearsal's public run folder
    `data/runs/<RUN_ID>/` (testnet, test sellers; this repo commits those). Check `git status` first:
    nothing from `data/private/` or `.env`. Then `git pull --rebase` and `git push origin main`.
