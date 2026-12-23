@@ -38,3 +38,6 @@ contracts/cache/
 .idea/
 .vscode/
 *.swp
+
+# Encrypted bundles of data/private/ (scripts/private-bundle.sh)
+*.age
