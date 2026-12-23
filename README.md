@@ -174,7 +174,7 @@ pnpm -C site build -- --data ../data/sample
 ```
 
 ```bash
-FERMATA_DATA=data/sample pnpm -C api start
+FERMATA_DATA=../data/sample pnpm -C api start
 ```
 
 Then open `http://localhost:8787`, or ask `http://localhost:8787/v1/recommend?family=fed_funds`.

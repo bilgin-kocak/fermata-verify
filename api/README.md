@@ -76,7 +76,7 @@ pnpm -C site build -- --data ../data/sample
 ```
 
 ```bash
-FERMATA_DATA=data/sample pnpm -C api start
+FERMATA_DATA=../data/sample pnpm -C api start
 ```
 
 The image at the repository root builds the site and serves it with the API, over the publication

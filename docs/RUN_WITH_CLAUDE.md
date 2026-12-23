@@ -53,7 +53,7 @@ code. Then do every other step first, and leave that one for the report.
    Python code: fix it, and run `pnpm -C buyer test` or `cd bench && uv run pytest` before you run
    the demo again.
 3. **The site and the API** on the published sample:
-   `pnpm -C site build -- --data ../data/sample`, then `FERMATA_DATA=data/sample pnpm -C api start`
+   `pnpm -C site build -- --data ../data/sample`, then `FERMATA_DATA=../data/sample pnpm -C api start`
    in the background. Check `curl -s localhost:8787/v1/tasks` and
    `curl -s "localhost:8787/v1/recommend?family=fed_funds"`. Open `http://localhost:8787` to
    check the pages load, then stop the server.

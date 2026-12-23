@@ -31,7 +31,7 @@ git clone <this repository> fermata-verify && cd fermata-verify && pnpm install
 ```
 
 ```bash
-FERMATA_DATA=data/sample pnpm -C api start
+FERMATA_DATA=../data/sample pnpm -C api start
 ```
 
 ```bash
