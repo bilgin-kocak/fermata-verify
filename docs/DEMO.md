@@ -1,21 +1,25 @@
 # Demo storyboard
 
-The storyboard for the grant video: about five minutes, four parts. Each shot says what is on
-screen, what is said, and what must be true before it is recorded. Nothing here is filmed against
-the sample or presented as live when it isn't.
+The storyboard for the grant video: about five minutes, four parts, all on **Arc testnet**. Each
+shot says what is on screen, what is said, and what must be true before it is recorded. Nothing is
+presented as more than it is: the sellers in the video are our test sellers on Arc testnet, and
+scoring the real services on mainnet is the grant's first milestone.
 
-**Before recording.** The split-A and split-B runs are done, reconciled, anchored on Arc mainnet
-and published, and the site, API and MCP server are deployed (docs/RUNNING.md, steps 7 to 13). The
-live calls in part 3 spend mainnet USDC, so they need their own approval in chat, with the
-estimated total, like every other spend.
+**Before recording.** [RUN_WITH_CLAUDE.md](RUN_WITH_CLAUDE.md) has been followed on the recording
+machine: `scripts/demo-testnet.sh` passed once, the site and API run locally on the published
+testnet sample (`data/sample/`), and the MCP server is added to Claude Code. Nothing in the video
+spends mainnet USDC. Record the screen with Cmd+Shift+5 and cut the wait for the settlement batch
+in editing.
 
 ## 1. The problem, in one sentence (0:00–0:20)
 
 > An agent paying for data per call can see that a service answered, but not whether the answer
 > was right, so it picks by price or popularity, and neither tells it which service is correct.
 
-On screen: the Agent Marketplace listing for one family's services, prices side by side. Then the
-site's page for that family, with accuracy and cost per correct answer next to the price.
+On screen: the services listed on Arc for one family, prices side by side
+(`config/services.yaml`, from Circle's discovery API). Then the site's page for that family
+(`http://localhost:8787`), with accuracy and cost per correct answer next to the price. Say that
+the site shows the testnet sample, scored against our test sellers.
 
 Say: we pay each service for questions whose answers we know, check every answer, and publish the
 cost of a correct answer, with the Arc transaction of every payment.
@@ -32,40 +36,40 @@ One file per stop, opened at the line named. About 20 seconds each.
 | Settlement | `buyer/src/settlement.ts:133` and `buyer/src/reconcile.ts:177` | Each Gateway transfer polled to its Arc settlement transaction; the ledger reconciled against the Gateway balance change, to within 0.001 USDC. |
 | Checker | `bench/src/fermata_bench/checker.py:222` (`check`) | The answer parsed and compared with the hidden key within the family's tolerance; a right value for the wrong period is its own verdict. |
 | Attestor | `buyer/src/seed.ts:43` (`sampled`), `attest/src/prove.rs:195`, `attest/src/verify.rs:112` | The sample is fixed by a seed committed before the run. A sampled call goes through TLSNotary, and its presentation verifies offline against the published notary key. We run the notary. |
-| Anchor | `contracts/src/ScoreAnchor.sol` and `buyer/src/anchor.ts:227` | The run file's SHA-256, in RFC 8785 form, emitted in an event on Arc mainnet. No owner, no upgrade path. |
+| Anchor | `contracts/src/ScoreAnchor.sol` and `buyer/src/anchor.ts:227` | The run file's SHA-256, in RFC 8785 form, emitted in an event on Arc (testnet today; the same contract and tool on mainnet). No owner, no upgrade path. |
 
-## 3. Live on mainnet (2:20–3:50)
+## 3. Live on Arc testnet (2:20–3:50)
 
-1. **A few calls, live.** In a terminal, the buyer runs three or four questions from outside the
-   frozen set (built like the pilot's, so the benchmark is untouched) against two services, with
-   `--k 1` so that each call is proved. The terminal shows each 402 price, the cap check, the
-   payment and the verdict. Say plainly that these calls are a demonstration and are not part of
-   the published scores.
-2. **The settlements on explorer.arc.io.** The poller resolves each transfer to its batch
-   settlement. Open the settlement transaction on explorer.arc.io, then one of the published run's
-   settlement transactions from the site's family page, and the anchor transaction of the run.
-3. **The scores updating.** Show what changes when a run is published: the family page before the
-   split-B run is published (the pick's confirmation reads "pending"), then the publish step, then
-   the same page and `/v1/recommend` with the confirmation filled in. Recorded during the real
-   publish, not staged afterwards.
+One command, `scripts/demo-testnet.sh --pause`; Enter moves to the next part.
 
-On screen throughout: the run date next to every score.
+1. **The buyer and the sellers.** The buyer's Gateway balance on Arc testnet. Our notary and our
+   HTTPS test sellers start; the sellers run Circle's `createGatewayMiddleware`.
+2. **Paid calls.** 30 calls of 0.001 testnet USDC. For each: the price read from the 402, the
+   caps checked, one signed Gateway payment. Point at two lines: a seller that fails after payment
+   (HTTP 500, recorded, not retried), and a TLS 1.3-only seller whose sampled call is recorded
+   `unprovable` with its reason. A sample fixed by a seed committed before the run is proved with
+   TLSNotary.
+3. **The settlement on Arc.** The poller follows each transfer to its batch settlement. Open the
+   settlement transaction it prints on explorer.testnet.arc.io. (Cut the wait.)
+4. **Reconciliation and scoring.** The ledger matches the Gateway balance change to the cent. The
+   answers scored against the keys, with the `wrong_period` verdict from the seller that answers
+   with the wrong period, and each call's proof status.
+5. **The anchor.** The run file anchored on Arc testnet; open its transaction on
+   explorer.testnet.arc.io and show the root matching `anchor verify`.
 
-## 4. The outside agent pays the recommended service (3:50–4:50)
+## 4. An agent asks which service to pay (3:50–4:50)
 
-Follow `examples/outside-agent/README.md`, with a Circle Agent Wallet that is not ours:
-
-1. Claude Code with the Fermata Verify MCP server added. Ask which service to use for one family
-   at a price limit. The agent calls `recommend_service` and shows the pick, its accuracy, its cost
+1. Claude Code with the Fermata Verify MCP server. Ask which service to use for `fed_funds` under
+   0.01 USDC a call. The agent calls `recommend_service` and shows the pick, its accuracy, its cost
    per correct answer and the anchor transaction.
-2. The agent runs `circle services inspect`, then `circle services pay ... --estimate`, then asks
-   before paying with `--max-amount` set to the published price.
-3. The paid response, and the payment on explorer.arc.io once its batch settles.
-4. The same thing without an LLM: `node examples/outside-agent/pay-recommended.mjs ... --pay`.
-
-If the wallet's owner agrees, what happened goes into `docs/STRANGER_TEST.md`.
+2. The same without an LLM: `node examples/outside-agent/pay-recommended.mjs --family fed_funds
+   --address <wallet>`, which shows the recommendation and the `circle services pay ...
+   --max-amount <price>` command it would run. Paying it needs a Circle Agent Wallet logged in on
+   Arc testnet (`circle wallet login`, with your email); show the payment only if that is set up.
+3. Say what the first milestone adds: the same flow against the real services on Arc mainnet.
 
 ## Close (4:50–5:00)
 
 The limitations page on screen: one day's snapshot, structured facts only, wide intervals, we run
-the notary. Then the repository and the site's address.
+the notary. Then the roadmap: the first milestone is the paid run on Arc mainnet and the public
+scorecard. Then the repository's address.

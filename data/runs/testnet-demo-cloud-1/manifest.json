@@ -1,0 +1,107 @@
+{
+  "run_id": "testnet-demo-cloud-1",
+  "kind": "mock",
+  "network": "eip155:5042002",
+  "split": null,
+  "services": [
+    {
+      "id": "mock-answer",
+      "endpoint": "https://localhost:4443/answer",
+      "rail": "gateway",
+      "families": [
+        "tenk_revenue",
+        "tenk_net_income",
+        "tenk_filing",
+        "cpi_12m",
+        "mortgage_30y",
+        "treasury_10y",
+        "fed_funds"
+      ]
+    },
+    {
+      "id": "mock-data",
+      "endpoint": "https://localhost:4443/data",
+      "rail": "gateway",
+      "families": [
+        "tenk_revenue",
+        "tenk_net_income",
+        "tenk_filing",
+        "cpi_12m",
+        "mortgage_30y",
+        "treasury_10y",
+        "fed_funds"
+      ]
+    },
+    {
+      "id": "mock-fails-after-payment",
+      "endpoint": "https://localhost:4443/fails-after-payment",
+      "rail": "gateway",
+      "families": [
+        "tenk_revenue",
+        "tenk_net_income",
+        "tenk_filing",
+        "cpi_12m",
+        "mortgage_30y",
+        "treasury_10y",
+        "fed_funds"
+      ]
+    },
+    {
+      "id": "mock-wrong-period",
+      "endpoint": "https://localhost:4443/wrong-period",
+      "rail": "gateway",
+      "families": [
+        "tenk_revenue",
+        "tenk_net_income",
+        "tenk_filing",
+        "cpi_12m",
+        "mortgage_30y",
+        "treasury_10y",
+        "fed_funds"
+      ]
+    },
+    {
+      "id": "mock-answer-tls13",
+      "endpoint": "https://localhost:4444/answer",
+      "rail": "gateway",
+      "families": [
+        "tenk_revenue",
+        "tenk_net_income",
+        "tenk_filing",
+        "cpi_12m",
+        "mortgage_30y",
+        "treasury_10y",
+        "fed_funds"
+      ]
+    }
+  ],
+  "questions_file": "buyer/fixtures/mock/questions.jsonl",
+  "questions_sha256": "5c7fcdff03b4f9cea28187be79ea77a366308bcd97ad0e4b11d913036457e8e3",
+  "repetitions": 1,
+  "k": 3,
+  "max_concurrent_per_service": 2,
+  "max_price_usd": "0.100000",
+  "max_total_usd": "60.000000",
+  "seed_sha256": "6aa478e7b6e0360749be401e76993215d8710345f823b9819131446e82d42b45",
+  "buyer": "0x11874f92dEBb533a3cd4f796A1F15adD1306177B",
+  "prover": {
+    "notary_key": "02aaf41c068ff8e80cf8b01d9c11297271bf22bb02b07795f096f36a839d1def14",
+    "notary": "127.0.0.1:7047",
+    "attest": "fermata-attest (attest/), TLSNotary rev 47aee45b53e06648c1b2ad3689b367b8c923fdec",
+    "max_sent": 6144,
+    "max_recv": 131072
+  },
+  "created_at": "2026-12-23T11:06:08.532Z",
+  "balances_before": {
+    "gateway_usd": "0.828000",
+    "pending_batch_usd": "0.000000",
+    "wallet_usd": "18.992287",
+    "gateway_raw": {
+      "domain": 26,
+      "depositor": "0x11874f92dEBb533a3cd4f796A1F15adD1306177B",
+      "balance": "0.828000",
+      "pendingBatch": "0"
+    },
+    "read_at": "2026-12-23T11:06:08.532Z"
+  }
+}

@@ -16,19 +16,17 @@ How it works:
 5. Any agent can then ask which service to use, over HTTP or MCP, and pay that service itself
    ([examples/outside-agent](examples/outside-agent/README.md)).
 
-> **Status: everything is built and tested on Arc testnet; the paid mainnet run is next.** The 9 services picked at M1 are 8 since
-> amendment 1, and 100 hidden questions with their keys are frozen in `data/freeze.json`. The
-> buyer has paid mock sellers on Arc testnet and reconciled to the cent, and sampled calls to the
-> mocks are proved with TLSNotary through a notary we run. Each real service has an adapter. An
-> unpaid dry run on Arc mainnet quoted split A at $15.996 for 504 calls, and spending up to $20 on
-> it and a pilot is approved. It runs where the prover reaches the sellers directly
-> ([docs/RUNNING.md](docs/RUNNING.md)). The analysis that applies the recommendation rule has
-> been tested on the testnet runs only. ScoreAnchor is deployed on Arc testnet, and a testnet run
-> file is anchored there. The mainnet deploy and anchors are approved and come after the paid run. The provider reports,
-> the publish step, the site, the API and the MCP server are built and tested on a sample from a
-> testnet run against our own mock sellers, and so are the outside-agent example and the
-> application-facts generator (M9). No real service has been paid, scored or proved yet, no
-> results are published, and nothing is deployed. The table below is kept up to date as milestones land.
+> **Status: built and tested end to end on Arc testnet. The paid run against the real services on
+> Arc mainnet is the first grant milestone and has not been run.** The 8 shortlisted services were
+> picked from Circle's discovery API, and 100 hidden questions with their keys are frozen in
+> `data/freeze.json`. On Arc testnet, `scripts/demo-testnet.sh` runs the whole flow in one command
+> against our own HTTPS test sellers: Gateway nanopayments, TLSNotary proofs of a committed sample
+> through a notary we run, every payment followed to its Arc settlement, the ledger reconciled with
+> the Gateway balance to the cent, scoring, and the run file anchored on Arc. Each real service has
+> an adapter, and an unpaid dry run on Arc mainnet quoted split A at $15.996 for 504 calls. The
+> analysis, provider reports, publish step, site, API, MCP server and outside-agent example are
+> built and tested on a testnet sample. No real service has been paid, scored or proved yet, no
+> results are published, and nothing is deployed. The table below is kept up to date.
 
 ## What's live
 
@@ -41,7 +39,11 @@ On Arc testnet today: ScoreAnchor at
 and the testnet run `testnet-m4-2` (against our mock sellers) anchored in
 [`0x97f8bd5f…20fbb`](https://explorer.testnet.arc.io/tx/0x97f8bd5f86782ec10eee29faf25853f19f7a11ebdb95320cb1f90d2645d20fbb).
 Its publication, [`data/sample/`](data/sample/), is what the site, API and MCP server serve when
-run locally.
+run locally. The demo run `testnet-demo-cloud-1` (2026-12-23, 30 Gateway payments to our test
+sellers) settled in
+[`0xb4275646…80684`](https://explorer.testnet.arc.io/tx/0xb4275646fe811ff64c5383a6bbbcc6ef703de55b26fbdcc25843fb030ac80684)
+and is anchored in
+[`0xdfa4c51d…b44c0`](https://explorer.testnet.arc.io/tx/0xdfa4c51d0eb9399f02370ef73bc53fd1619f7d6a37285b737517416bdb3b44c0).
 
 ## Use it from your agent
 
@@ -66,10 +68,11 @@ and pays nothing unless given `--pay`.
 | TLSNotary proofs for a committed sample of paid calls, verified offline; notary public key published | Real (M4), tested on Arc testnet against HTTPS mock sellers; no real seller proved yet | `attest/`, `buyer/src/prover.ts`, [`data/notary.json`](data/notary.json), `data/runs/testnet-m4-*` |
 | Adapters for the 8 shortlisted services, each scored only on the families it declares | Real (M5), tested against synthetic bodies in each provider's documented shape; no paid response seen yet | `buyer/src/adapters/`, `buyer/fixtures/adapters/` |
 | Mainnet dry run: every service's real 402 quote, nothing signed | Real (M5): split A quoted at $16.296 for 516 calls ($15.996 for 504 after amendment 1) | `buyer/src/run.ts --dry-run`, [`data/dry-runs/`](data/dry-runs/) |
-| First mainnet run: split A, 2 repetitions, sampled calls proved | Approved (up to $20 with a pilot); not run yet. It runs on a machine that reaches the sellers directly | `buyer/`, [`docs/RUNNING.md`](docs/RUNNING.md) |
+| One-command demo on Arc testnet: Gateway payments, proofs, settlement, reconciliation, scoring, anchor | Real, run on Arc testnet (`testnet-demo-cloud-1`: 30 payments in one settlement, 8 calls proved and 2 unprovable, reconciled to the cent, anchored) | [`scripts/demo-testnet.sh`](scripts/demo-testnet.sh), [`docs/RUN_WITH_CLAUDE.md`](docs/RUN_WITH_CLAUDE.md), `data/runs/testnet-demo-cloud-1` |
+| First mainnet run: split A, 2 repetitions, sampled calls proved | Planned: the first grant milestone; not run. It runs on a machine that reaches the sellers directly | `buyer/`, [`docs/RUNNING.md`](docs/RUNNING.md) |
 | Analysis: per service and family, counts, accuracy with a bootstrap interval, cost per correct answer, latency, prices; the recommendation rule; the split-B plan and confirmation; charts | Real (M6), tested on synthetic runs and on the testnet runs against mock sellers; no real service scored yet | `bench/src/fermata_bench/analyze.py`, [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md), [sample](data/runs/testnet-m4-2/analysis/tables.md) |
 | Split-B confirmation of each family's pick and runner-up | Planned: runs after split A, and its spend needs separate approval | `buyer/src/run.ts --plan` |
-| ScoreAnchor contract: no owner, no upgrade path; tested with Arc Foundry | Real (M7) on Arc testnet, with a testnet run file anchored; mainnet deploy approved, not done yet (it follows the paid run) | `contracts/`, [`docs/ANCHOR.md`](docs/ANCHOR.md) |
+| ScoreAnchor contract: no owner, no upgrade path; tested with Arc Foundry | Real (M7) on Arc testnet, with testnet run files anchored; the mainnet deploy comes with the first milestone | `contracts/`, [`docs/ANCHOR.md`](docs/ANCHOR.md) |
 | Run file and root: allow-listed public fields, RFC 8785 canonical form, root = its SHA-256 | Real (M7), tested in Python and TypeScript; built only from the testnet run so far | `bench/src/fermata_bench/runfile.py`, `buyer/src/anchor.ts`, [sample](data/runs/testnet-m4-2/run.json) |
 | Private report to each provider before publishing: its numbers, its wrong answers with our keys and evidence hashes | Real (M8), tested on the testnet run; none sent yet, as there is no real run | `bench/src/fermata_bench/reports.py`, [`docs/DISPUTES.md`](docs/DISPUTES.md) |
 | Publish step: the anchored run file split into public JSON, with an index of every file's hash | Real (M8), tested; only the testnet sample is published, to show the format | `bench/src/fermata_bench/publish.py`, [`data/sample/`](data/sample/), `data/published/` (empty) |
@@ -77,7 +80,7 @@ and pays nothing unless given `--pay`.
 | Outside-agent example: README for someone outside the project, and a script that asks for the recommendation and pays it with the Circle CLI | Real (M9), tested against the sample with a stand-in for the Circle CLI; not run end to end on mainnet yet (it needs a published run and a deployed server) | [`examples/outside-agent/`](examples/outside-agent/) |
 | Stranger test: someone outside the project follows that README on mainnet | Planned: after deploying, recorded only with the tester's consent | [`docs/STRANGER_TEST.md`](docs/STRANGER_TEST.md) |
 | Application facts, generated from the publication, numbers only | Real (M9), tested on the sample; not generated yet, as nothing real is published | `bench/src/fermata_bench/facts.py`, [`docs/APPLICATION_FACTS.md`](docs/APPLICATION_FACTS.md) |
-| Demo storyboard for the grant video | Written (M9); not recorded | [`docs/DEMO.md`](docs/DEMO.md) |
+| Demo storyboard for the grant video, on Arc testnet | Written; not recorded | [`docs/DEMO.md`](docs/DEMO.md) |
 
 **We run the notary.** TLSNotary proofs are produced with a notary we operate. Its public key is
 in [`data/notary.json`](data/notary.json). Independent notaries are planned, not in place.

@@ -504,3 +504,28 @@ steps 8 and 9).
   the outside agent end to end on mainnet, the application facts, the stranger test and the demo
   recording all follow it ([RUNNING.md](RUNNING.md) steps 6 to 14), and each spend, publication
   and deployment needs approval.
+
+## Grant-ready on Arc testnet (2026-12-23)
+
+- **Decision:** nothing runs on mainnet for now. The paid run against the real services is the
+  grant's first milestone ([RUNNING.md](RUNNING.md) keeps its steps). Circle's grant FAQ asks for a
+  working product and at least one Circle integration shown on video, and does not require mainnet.
+- **`scripts/demo-testnet.sh`:** the whole flow on Arc testnet in one command, for the video, with
+  `--pause` between parts. It forces the testnet settings for every command, so the buyer uses the
+  testnet key even when `.env` holds a mainnet one, and nothing can reach mainnet.
+- **Run `testnet-demo-cloud-1`:**
+  - 30 paid calls of $0.001 through Gateway: 5 test sellers, 6 fixture questions, 1 repetition.
+  - 10 sampled: 8 proved (including 2 to the seller that fails after payment) and 2 unprovable to
+    the TLS 1.3 seller, each on its first attempt.
+  - All 30 transfers `completed` in one settlement transaction, about ten minutes after the run.
+  - The ledger's $0.030 matched the Gateway balance change, $0.828 to $0.798, to the cent.
+  - Scores as in M4: 6 of 6 correct for answer, data and TLS 1.3; 6 `no_answer` for the seller
+    that fails after payment; 6 wrong with `wrong_period` for the wrong-period seller.
+  - The run file is anchored on Arc testnet in `0xdfa4c51d…b44c0`.
+- **`scripts/private-bundle.sh pack-testnet`** sends only the testnet keys and the test sellers'
+  TLS keys. `unpack` now decrypts into a folder inside `data/private/`, checks every hash, refuses a
+  file already there with other contents and skips an identical one, so a second bundle can follow
+  the first.
+- **[RUN_WITH_CLAUDE.md](RUN_WITH_CLAUDE.md)** is now the testnet demo for Claude Code on the
+  recording machine, in one go and in auto mode. [DEMO.md](DEMO.md) is the storyboard on Arc
+  testnet.

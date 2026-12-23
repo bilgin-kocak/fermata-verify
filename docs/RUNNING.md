@@ -10,8 +10,8 @@ The machine must reach the sellers directly. Through a proxy that re-terminates 
 containers this project was built in, the proofs would be of the proxy's connection and cannot be
 made ([PORTING_NOTES.md](PORTING_NOTES.md) row 54).
 
-To have Claude Code run these steps on that machine, with the same approvals and stop points, see
-[RUN_WITH_CLAUDE.md](RUN_WITH_CLAUDE.md).
+This mainnet run is the grant's first milestone and has not been run. The demo on Arc testnet,
+which needs no mainnet funds, is [RUN_WITH_CLAUDE.md](RUN_WITH_CLAUDE.md).
 
 ## 1. Set up
 
