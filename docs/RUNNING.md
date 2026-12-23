@@ -17,7 +17,7 @@ Rust through rustup (the toolchain is pinned in `attest/rust-toolchain.toml`), O
 [age](https://age-encryption.org).
 
 ```bash
-git clone --branch claude/eager-goldberg-0z1ie6 https://github.com/bilgin-kocak/fermata-verify.git
+git clone https://github.com/bilgin-kocak/fermata-verify.git
 ```
 
 ```bash
@@ -30,7 +30,9 @@ cargo build --release --locked --manifest-path attest/Cargo.toml
 
 ## 2. The private files
 
-`data/private/` (the hidden questions and keys, the seed, the notary key, the source snapshot and
+Already done on a machine where `uv run fermata-bench verify-freeze` prints `freeze ok` in an
+earlier checkout: copy that checkout's `data/private/` into the new one instead, then run the same
+check. `data/private/` (the hidden questions and keys, the seed, the notary key, the source snapshot and
 the pilot questions) comes from the machine that built it as one file encrypted to this machine's
 public key. Make the key pair here and give only the public key:
 
