@@ -112,8 +112,13 @@ def amend(reason: str, repo: Path = paths.REPO, now: str | None = None) -> dict:
     return document
 
 
-def verify(repo: Path = paths.REPO) -> list[str]:
-    """Problems with the frozen files as they are now. Private files are checked only if present."""
+def verify(repo: Path = paths.REPO, *, public_only: bool = False) -> list[str]:
+    """Problems with the frozen files as they are now.
+
+    A missing private file is a problem too, unless `public_only` (CI, which has no private files):
+    a checkout without `data/private/` cannot run, so it must not pass as frozen. Private files that
+    are present are checked either way.
+    """
     document = json.loads((repo / "data" / "freeze.json").read_text())
     problems = []
     for path, expected in current_hashes(document).items():
@@ -121,6 +126,8 @@ def verify(repo: Path = paths.REPO) -> list[str]:
         if not file.exists():
             if not path.startswith(PRIVATE):
                 problems.append(f"{path}: missing")
+            elif not public_only:
+                problems.append(f"{path}: missing (data/private/ is not in this checkout: docs/RUNNING.md step 2)")
             continue
         if sha256_file(file) != expected:
             problems.append(f"{path}: changed since the freeze (record an amendment)")

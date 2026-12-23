@@ -333,6 +333,10 @@ testnet facilitator.
   encrypted to the operator's SSH key (`scripts/private-bundle.sh`, 238 files), and
   `verify-freeze` printed `freeze ok` there. That machine, which reaches the sellers directly,
   runs the pilot and split A with [RUNNING.md](RUNNING.md).
+- **Correction (2026-12-23):** that `freeze ok` did not show the private files were there:
+  `verify-freeze` skipped missing private files, and a fresh checkout on the run machine had none.
+  It now fails when one is missing (`--public-only` allows it, for CI), and the bundle was sent again
+  (248 files, encrypted to the same SSH key).
 
 ## M6: Scoring and analysis (2026-12-22), built before the paid run
 

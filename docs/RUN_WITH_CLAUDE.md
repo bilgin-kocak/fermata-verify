@@ -17,8 +17,12 @@ run anything, then `BUILD_PROMPT.md` section 2 (the ground rules), `docs/PROTOCO
 amendments) and `docs/PORTING_NOTES.md` rows 45, 48, 54 and 70. If they disagree with this file,
 stop and ask.
 
-Steps 1 and 2 are done: the build works and `uv run fermata-bench verify-freeze` printed
-`freeze ok`. Run it again before each paid run; if it ever fails, stop.
+Step 1 is done: the build works. Step 2 needs `data/private/`, which the owner receives as
+`fermata-private.age`, encrypted to their SSH key. Find the private key whose public half matches
+the fingerprint the owner gives you (`ssh-keygen -lf ~/.ssh/<name>.pub`), unpack with it as in
+RUNNING.md step 2, and check that `uv run fermata-bench verify-freeze` prints `freeze ok`. It fails
+when a private file is missing (before 2026-12-23 it skipped them). Delete the `.age` file once it
+passes. Run the check again before each paid run; if it ever fails, stop.
 
 ## Spending: the rule that comes first
 

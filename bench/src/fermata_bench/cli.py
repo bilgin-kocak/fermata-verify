@@ -82,11 +82,14 @@ def cmd_amend(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_verify(_: argparse.Namespace) -> int:
-    problems = freeze.verify()
+def cmd_verify(args: argparse.Namespace) -> int:
+    problems = freeze.verify(public_only=args.public_only)
     for problem in problems:
         print(problem, file=sys.stderr)
-    print("freeze ok" if not problems else f"{len(problems)} problem(s)")
+    if problems:
+        print(f"{len(problems)} problem(s)")
+    else:
+        print("freeze ok (public files only: missing private files not checked)" if args.public_only else "freeze ok")
     return 1 if problems else 0
 
 
@@ -193,7 +196,9 @@ def main(argv: list[str] | None = None) -> int:
     amend = sub.add_parser("amend", help="record the frozen files that changed, with the reason")
     amend.add_argument("--reason", required=True, help="why, as stated in docs/PROTOCOL.md")
     amend.set_defaults(run=cmd_amend)
-    sub.add_parser("verify-freeze", help="check the frozen files").set_defaults(run=cmd_verify)
+    p = sub.add_parser("verify-freeze", help="check the frozen files, private ones included")
+    p.add_argument("--public-only", action="store_true", help="allow data/private/ to be absent (CI)")
+    p.set_defaults(run=cmd_verify)
     score = sub.add_parser("score", help="score a run's ledger with the checker")
     score.add_argument("--run", dest="run_dir", required=True, help="run folder, data/runs/<run_id>")
     score.add_argument("--replies", help="private replies (default data/private/runs/<run_id>/replies.jsonl)")

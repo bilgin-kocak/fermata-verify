@@ -83,19 +83,42 @@ def test_changes_need_an_amendment(tmp_path):
         fz.amend("again", repo)
 
 
-def test_private_files_may_be_absent_but_public_ones_may_not(tmp_path):
+def test_missing_private_files_fail_unless_public_only(tmp_path):
     repo = make_repo(tmp_path)
     fz.freeze(repo)
     shutil.rmtree(repo / "data/private")
-    assert fz.verify(repo) == []
+    problems = fz.verify(repo)
+    assert len(problems) == 3 and all("missing (data/private/ is not in this checkout" in p for p in problems)
+    assert fz.verify(repo, public_only=True) == []
     (repo / "docs/PROTOCOL.md").unlink()
-    assert fz.verify(repo) == ["docs/PROTOCOL.md: missing"]
+    assert fz.verify(repo, public_only=True) == ["docs/PROTOCOL.md: missing"]
+
+
+def test_public_only_still_checks_private_files_that_are_present(tmp_path):
+    repo = make_repo(tmp_path)
+    fz.freeze(repo)
+    (repo / "data/private/keys.jsonl").write_text('{"id": "f-1"}\n')
+    assert fz.verify(repo, public_only=True) == [
+        "data/private/keys.jsonl: changed since the freeze (record an amendment)"]
+
+
+def test_the_command_fails_without_private_files(tmp_path, monkeypatch, capsys):
+    from fermata_bench import cli
+
+    repo = make_repo(tmp_path)
+    fz.freeze(repo)
+    shutil.rmtree(repo / "data/private")
+    monkeypatch.setattr(fz, "verify", lambda public_only=False, _v=fz.verify: _v(repo, public_only=public_only))
+    assert cli.main(["verify-freeze"]) == 1
+    assert "freeze ok" not in capsys.readouterr().out
+    assert cli.main(["verify-freeze", "--public-only"]) == 0
+    assert "public files only" in capsys.readouterr().out
 
 
 @pytest.mark.skipif(not paths.FREEZE.exists(), reason="not frozen yet")
 def test_the_committed_freeze_holds():
     """CI has no private files, so this checks the public ones: protocol, config, checker, builder."""
-    assert fz.verify() == []
+    assert fz.verify(public_only=True) == []
     document = json.loads(paths.FREEZE.read_text())
     assert document["seed_sha256"] == json.loads(paths.PROTOCOL_PARAMETERS.read_text())["seed_sha256"]
 
