@@ -25,8 +25,14 @@ cd fermata-verify && uv sync --locked && pnpm install --frozen-lockfile
 ```
 
 ```bash
-cargo build --release --locked --manifest-path attest/Cargo.toml
+(cd attest && cargo build --release --locked)
 ```
+
+Run it from inside `attest/`, as here: rustup reads the pinned version (Rust 1.95.0, in
+`attest/rust-toolchain.toml`) from the folder the command runs in and installs it on first use.
+From the repo root it uses your default toolchain and fails with `requires rustc 1.95`. If
+`rustup --version` is not found, cargo came from Homebrew or conda, which ignore the pin: install
+rustup from [rustup.rs](https://rustup.rs) and make sure `which cargo` shows `~/.cargo/bin/cargo`.
 
 ## 2. The private files
 
